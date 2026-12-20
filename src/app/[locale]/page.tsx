@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/accordion";
 import { GitHubStars } from "@/components/github-stars";
 import { CopyCommand } from "@/components/copy-command";
+import { AttestedResumeDiagram } from "@/components/attested-resume-diagram";
 import { DagSimulator } from "@/components/dag-simulator";
 import { CompetitorTable } from "@/components/competitor-table";
 import {
@@ -289,7 +290,8 @@ export default async function HomePage({
             </p>
           </RevealSection>
 
-          <div className="mt-10">
+          <div className="mt-10 space-y-8">
+            <AttestedResumeDiagram />
             <DagSimulator />
           </div>
         </div>

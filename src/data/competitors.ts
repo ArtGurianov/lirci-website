@@ -3,6 +3,176 @@ import { LIRCI_VERSION } from "@/lib/site";
 
 export type CompetitorCategory = "local" | "engine" | "cloud";
 
+export type CapabilityTone = "yes" | "partial" | "no";
+
+export interface CapabilityCell {
+  label: Record<AppLocale, string>;
+  tone: CapabilityTone;
+}
+
+export interface CapabilityAxisRow {
+  id: string;
+  capability: Record<AppLocale, string>;
+  lirci: CapabilityCell;
+  act: CapabilityCell;
+  ghaCloud: CapabilityCell;
+  ghaSelfHosted: CapabilityCell;
+  dagger: CapabilityCell;
+}
+
+export const CAPABILITY_AXES: CapabilityAxisRow[] = [
+  {
+    id: "local-no-push",
+    capability: {
+      en: "Local execution without pushing",
+      ru: "Локальное исполнение без push",
+    },
+    lirci: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
+    act: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
+    ghaCloud: { label: { en: "No", ru: "Нет" }, tone: "no" },
+    ghaSelfHosted: {
+      label: { en: "Not built-in", ru: "Штатно нет" },
+      tone: "no",
+    },
+    dagger: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
+  },
+  {
+    id: "provider-independence",
+    capability: {
+      en: "Git provider independence",
+      ru: "Независимость от Git-провайдера",
+    },
+    lirci: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
+    act: { label: { en: "Partial", ru: "Частично" }, tone: "partial" },
+    ghaCloud: { label: { en: "No (GitHub)", ru: "Нет (GitHub)" }, tone: "no" },
+    ghaSelfHosted: {
+      label: { en: "No (GitHub)", ru: "Нет (GitHub)" },
+      tone: "no",
+    },
+    dagger: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
+  },
+  {
+    id: "job-reuse",
+    capability: {
+      en: "Job-level result reuse",
+      ru: "Переиспользование результатов jobs",
+    },
+    lirci: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
+    act: {
+      label: { en: "Mutable --reuse only", ru: "Не аналог attested resume" },
+      tone: "partial",
+    },
+    ghaCloud: {
+      label: { en: "Yes (re-run failed)", ru: "Да (re-run failed)" },
+      tone: "yes",
+    },
+    ghaSelfHosted: {
+      label: { en: "Yes (via GitHub)", ru: "Да (через GitHub)" },
+      tone: "yes",
+    },
+    dagger: {
+      label: { en: "Via operation cache", ru: "Через кэш операций" },
+      tone: "partial",
+    },
+  },
+  {
+    id: "offline-policy-provenance",
+    capability: {
+      en: "Offline policy-verified provenance for reused results",
+      ru: "Офлайн-верификация происхождения переиспользованных результатов по политике",
+    },
+    lirci: { label: { en: "Built-in", ru: "Да (встроено)" }, tone: "yes" },
+    act: { label: { en: "No built-in", ru: "Нет штатного" }, tone: "no" },
+    ghaCloud: { label: { en: "No built-in", ru: "Нет штатного" }, tone: "no" },
+    ghaSelfHosted: {
+      label: { en: "No built-in", ru: "Нет штатного" },
+      tone: "no",
+    },
+    dagger: { label: { en: "No built-in", ru: "Нет штатного" }, tone: "no" },
+  },
+  {
+    id: "gha-yaml",
+    capability: {
+      en: "Reuse existing GitHub Actions YAML",
+      ru: "Использование существующего GitHub Actions YAML",
+    },
+    lirci: {
+      label: { en: "Yes (subset)", ru: "Да (подмножество)" },
+      tone: "partial",
+    },
+    act: { label: { en: "Yes (broad subset)", ru: "Да" }, tone: "yes" },
+    ghaCloud: { label: { en: "Native", ru: "Нативно" }, tone: "yes" },
+    ghaSelfHosted: { label: { en: "Native", ru: "Нативно" }, tone: "yes" },
+    dagger: {
+      label: { en: "Requires SDK rewrite", ru: "Требуется адаптация" },
+      tone: "no",
+    },
+  },
+  {
+    id: "managed-vm",
+    capability: {
+      en: "Managed per-project Lima VM isolation",
+      ru: "Управляемая проектная Lima VM",
+    },
+    lirci: { label: { en: "Built-in", ru: "Встроено" }, tone: "yes" },
+    act: {
+      label: { en: "External setup", ru: "Внешняя настройка" },
+      tone: "no",
+    },
+    ghaCloud: {
+      label: { en: "Cloud ephemeral VM", ru: "Облачная VM" },
+      tone: "yes",
+    },
+    ghaSelfHosted: {
+      label: { en: "External setup", ru: "Внешняя настройка" },
+      tone: "no",
+    },
+    dagger: {
+      label: { en: "External setup", ru: "Внешняя настройка" },
+      tone: "no",
+    },
+  },
+  {
+    id: "multi-provider-publish",
+    capability: {
+      en: "Publish Advisory results across Git providers",
+      ru: "Публикация результатов в разные Git-провайдеры",
+    },
+    lirci: {
+      label: { en: "Built-in (GH/GL/BB)", ru: "Встроено (GH/GL/BB)" },
+      tone: "yes",
+    },
+    act: {
+      label: { en: "External integration", ru: "Внешняя интеграция" },
+      tone: "no",
+    },
+    ghaCloud: { label: { en: "GitHub only", ru: "Только GitHub" }, tone: "no" },
+    ghaSelfHosted: {
+      label: { en: "GitHub only", ru: "Только GitHub" },
+      tone: "no",
+    },
+    dagger: {
+      label: { en: "External integration", ru: "Внешняя интеграция" },
+      tone: "no",
+    },
+  },
+  {
+    id: "cross-platform",
+    capability: {
+      en: "Cross-platform host OS support",
+      ru: "Кроссплатформенность (Linux / Win / Mac)",
+    },
+    lirci: {
+      label: { en: "Limited (Apple Silicon)", ru: "Ограничена (Apple Silicon)" },
+      tone: "partial",
+    },
+    act: { label: { en: "Broad", ru: "Широкая" }, tone: "yes" },
+    ghaCloud: { label: { en: "Broad", ru: "Широкая" }, tone: "yes" },
+    ghaSelfHosted: { label: { en: "Broad", ru: "Широкая" }, tone: "yes" },
+    dagger: { label: { en: "Broad", ru: "Широкая" }, tone: "yes" },
+  },
+];
+
 export interface CompetitorRow {
   id: string;
   name: string;
@@ -66,8 +236,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Нативный Apple Silicon + встроенный read-only профиль Rosetta 2 для сборок Docker linux/amd64",
     },
     honestStrength: {
-      en: "Built for Apple Silicon & AI-heavy private repos; trusted code only, not an untrusted PR sandbox, Enforce experimental",
-      ru: "Создан для Apple Silicon и приватных репо с частыми AI-прогонами; только доверенный код, не sandbox для недоверенных PR, Enforce экспериментальный",
+      en: "Best fit for verifiable local job reuse on Apple Silicon; trusted code only, Enforce experimental",
+      ru: "Оптимален для проверяемого локального переиспользования jobs на Apple Silicon; только доверенный код, Enforce экспериментальный",
     },
   },
   {
@@ -77,15 +247,9 @@ export const COMPETITORS: CompetitorRow[] = [
     sourceLabel: "nektos/act docs",
     sourceUrl: "https://nektosact.com",
     category: "local",
-    status: {
-      en: "Active",
-      ru: "Активен",
-    },
+    status: { en: "Active", ru: "Активен" },
     statusTone: "active",
-    pricing: {
-      en: "MIT · $0 cloud minutes",
-      ru: "MIT · $0 облачных минут",
-    },
+    pricing: { en: "MIT · $0 cloud minutes", ru: "MIT · $0 облачных минут" },
     isolation: {
       en: "Host Docker daemon containers (mounts host socket by default; shares host Docker VM)",
       ru: "Контейнеры хостового Docker (по умолчанию пробрасывает сокет хоста; общая Docker VM)",
@@ -107,8 +271,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Ручной флаг --container-architecture linux/amd64 через эмуляцию хостового Docker",
     },
     honestStrength: {
-      en: "Cross-platform (Linux, Windows, Intel & Apple Silicon Mac); huge community; no separate Lima VM",
-      ru: "Кроссплатформенный (Linux, Windows, Intel и Apple Silicon Mac); большое сообщество; без отдельной Lima VM",
+      en: "Beats LIRCI on quick first run, cross-platform support (Linux/Win/Mac), and broader GHA syntax emulation",
+      ru: "Превосходит LIRCI по простоте первого запуска, кроссплатформенности (Linux/Win/Mac) и широте GHA-синтаксиса",
     },
   },
   {
@@ -118,10 +282,7 @@ export const COMPETITORS: CompetitorRow[] = [
     sourceLabel: "Dagger docs",
     sourceUrl: "https://docs.dagger.io",
     category: "engine",
-    status: {
-      en: "Active",
-      ru: "Активен",
-    },
+    status: { en: "Active", ru: "Активен" },
     statusTone: "active",
     pricing: {
       en: "Apache-2.0 core ($0 local) · Dagger Cloud $0–$200+/mo",
@@ -148,8 +309,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Мультиплатформенный BuildKit через binfmt хостового Docker (QEMU / Rosetta)",
     },
     honestStrength: {
-      en: "Cross-platform; typed programming languages & reusable module ecosystem; fine-grained step cache; Cloud traces",
-      ru: "Кроссплатформенность; типизированные языки и экосистема модулей; пошаговый кэш; трассировка в Dagger Cloud",
+      en: "Beats LIRCI on step-level caching granularity, typed SDKs, cross-platform reach, and module ecosystem",
+      ru: "Превосходит LIRCI по гранулярности кэша операций, типизированным SDK, кроссплатформенности и экосистеме",
     },
   },
   {
@@ -200,10 +361,7 @@ export const COMPETITORS: CompetitorRow[] = [
     sourceLabel: "GitHub Actions billing",
     sourceUrl: "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
     category: "cloud",
-    status: {
-      en: "Active (Standard)",
-      ru: "Активен (индустриальный стандарт)",
-    },
+    status: { en: "Active (Standard)", ru: "Активен (стандарт)" },
     statusTone: "active",
     pricing: {
       en: "Proprietary · $12–$300/mo allowance, then $0.006/min (2-core Linux, 2026 rates)",
@@ -230,8 +388,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Нативные облачные раннеры linux/amd64, linux/arm64, Windows и macOS",
     },
     honestStrength: {
-      en: "Zero local setup; authoritative required branch-protection checks; untrusted PR sandboxing; Windows/macOS/GPU",
-      ru: "Без локальной настройки; авторитетные required checks; изоляция недоверенных PR; Windows/macOS/GPU",
+      en: "Beats LIRCI on native merge gates, distributed cloud fleet, Marketplace, and untrusted PR isolation",
+      ru: "Превосходит LIRCI по нативным merge gates, распределённым раннерам, Marketplace и изоляции недоверенных PR",
     },
   },
   {
@@ -241,10 +399,7 @@ export const COMPETITORS: CompetitorRow[] = [
     sourceLabel: "actions/runner",
     sourceUrl: "https://docs.github.com/en/actions/hosting-your-own-runners",
     category: "cloud",
-    status: {
-      en: "Active",
-      ru: "Активен",
-    },
+    status: { en: "Active", ru: "Активен" },
     statusTone: "active",
     pricing: {
       en: "MIT · $0 GitHub fee (2026 platform fee postponed) + your own hardware/VM",
@@ -271,8 +426,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Самостоятельная сборка Lima + Rosetta + сброса состояния на Apple Silicon",
     },
     honestStrength: {
-      en: "Native required PR checks, GitHub UI logs, full Marketplace, OIDC & team-wide fleet scaling",
-      ru: "Нативные required checks, логи в UI GitHub, весь Marketplace, OIDC и масштабирование на команду",
+      en: "Beats LIRCI on full GHA workflow compatibility and native GitHub PR gate integration",
+      ru: "Превосходит LIRCI по полной совместимости существующих GHA workflows и нативным PR-гейтам GitHub",
     },
   },
   {
@@ -282,10 +437,7 @@ export const COMPETITORS: CompetitorRow[] = [
     sourceLabel: "RunsOn / Blacksmith / Depot",
     sourceUrl: "https://runs-on.com/pricing/",
     category: "cloud",
-    status: {
-      en: "Active",
-      ru: "Активны",
-    },
+    status: { en: "Active", ru: "Активны" },
     statusTone: "active",
     pricing: {
       en: "Proprietary · ~$0.001–$0.004/min (+ AWS Spot or SaaS plan)",

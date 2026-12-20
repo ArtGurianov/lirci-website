@@ -1,6 +1,6 @@
-# LIRCI — Local Isolated Resumable CI
+# LIRCI — Local CI with Verifiable Job Reuse
 
-> AI writes faster. CI should keep up. Open-source (Apache-2.0) local CI runner for Apple Silicon macOS with a dedicated per-project Lima Linux VM, Rosetta AMD64 Docker builds, content-addressed SHA-256 receipts, and policy-verified Attested Resume.
+> AI writes faster. CI should keep up. Local-first, provider-independent CI runner for Apple Silicon macOS with a managed per-project Lima Linux VM, content-addressed SHA-256 receipts, and policy-verified Attested Resume.
 
 - Official Website: https://lirci.artgurianov.com/en
 - Russian Website: https://lirci.artgurianov.com/ru
@@ -9,13 +9,20 @@
 - Latest Version: v0.6.0
 - License: Apache-2.0
 
+## Positioning
+
+LIRCI sits at the intersection of three capabilities:
+1. Local CI runner (managed per-project Lima Linux VM on Apple Silicon + optional read-only Rosetta AMD64)
+2. Resumable execution engine (selective --job Review and job-level resume)
+3. CI evidence and verification system (offline policy-verified Attested Resume with sealed SQLite provenance)
+
 ## Key Pages
 
-- [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, interactive 25-job Attested Resume simulation, production proof, roadmap, and FAQ.
+- [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, Traditional Caching vs. Attested Resume diagram, interactive 25-job ledger, measured reuse scenarios, roadmap, and FAQ.
 - [Overview (RU)](https://lirci.artgurianov.com/ru): Russian version of the presentation page.
-- [Feature Comparison (EN)](https://lirci.artgurianov.com/en/compare): Fact-checked 2026 comparison against nektos/act, Dagger, Earthly (EarthBuild), GitHub Actions (Cloud & Self-Hosted), RunsOn, Blacksmith, Depot, gitlab-runner exec, and CircleCI Local CLI.
+- [Capability Comparison (EN)](https://lirci.artgurianov.com/en/compare): 8-axis built-in capability matrix (LIRCI vs nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger) plus full 2026 landscape & pricing.
 - [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.6.0.
-- [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation (including brew trust), GnuPG Ubuntu image verification, Lima VM & Rosetta setup, and controlled fault/resume walkthrough.
+- [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation (with brew trust), GnuPG Ubuntu image verification, Lima VM & Rosetta setup, and controlled fault/resume walkthrough.
 - [Workflows & --job Review](https://lirci.artgurianov.com/en/docs/workflows): Supported GitHub Actions YAML subset, lirci.yml manifests, and repeatable --job selective Review.
 - [Attested Resume](https://lirci.artgurianov.com/en/docs/attested-resume): Schema 2 offline policies, resume.inputs allowlists, SQLite provenance ledger, and VM recovery-generation binding.
 - [Test Services & Resource Cache](https://lirci.artgurianov.com/en/docs/services-and-cache): Ephemeral PostgreSQL/Redis job networks and lirci.resources.yml warming.
