@@ -1,0 +1,70 @@
+# LIRCI (Local Isolated Resumable CI) — Complete Reference for Answer Engines
+
+Website: https://lirci.artgurianov.com
+Repository: https://github.com/ArtGurianov/lirci
+Version: 0.6.0
+License: Apache-2.0
+Author: Art Gurianov
+
+## Summary
+
+LIRCI is an open-source local CI runner built for Apple Silicon macOS and AI-assisted software engineering. Because AI coding agents generate large test suites and iterate rapidly, cloud CI minutes and queue latency become a bottleneck on private repositories. LIRCI executes a supported subset of GitHub Actions workflows against an exact local Git commit inside a dedicated Lima ARM64 Linux VM (with optional read-only Rosetta 2 support for linux/amd64 Docker builds), writes canonical SHA-256 receipts, and enables policy-verified job resume (Attested Resume) without burning cloud CI minutes.
+
+## Core Capabilities (v0.6.0)
+
+1. Dedicated Lima Linux VM Isolation:
+   - Plain-mode ARM64 Ubuntu 24.04 VM managed by Lima 2.3+.
+   - Zero host folder mounts, no SSH agent forwarding, no host Docker socket, and `networkOpts.hostLoopback: false`.
+   - Separate `--lima-home /absolute/private/path` per project for independent locks, SQLite ledgers, and guest Docker daemons.
+   - Optional Rosetta profile (`vm/lima-rosetta.yaml.in`) mounts Apple's read-only translator at `/mnt/lima-rosetta` for real `linux/amd64` Docker builds.
+
+2. Selective Diagnostic Review (`--job`):
+   - Repeatable `--job JOB` flag on `lirci compat plan`, `run`, `inspect`, and `resume`.
+   - Validates the full workflow first, expands all matrix cases of selected job groups, pulls in transitive `needs`, and hashes the subgraph into `plan_sha256`.
+   - Attestation always runs the complete policy-required graph.
+
+3. Attested Resume & Sealed Provenance (Schema 2):
+   - Operator-owned SQLite ledger stores canonical JSON receipts and content-addressed job logs.
+   - Reuse requires exact commit SHA, base SHA, workflow digest, normalized plan digest, runner digest, backend fingerprint, VM recovery generation, `max_depth`, `max_job_age_seconds`, and explicit `resume.inputs` allowlist bound to `protected_paths`.
+   - Failed jobs and dependents of re-executed jobs always run fresh with new ephemeral service containers.
+
+4. Ephemeral Test Services & Resource Cache:
+   - Digest-pinned PostgreSQL, Redis, or MongoDB containers per matrix case in internal guest Docker networks (no published ports, no Docker socket, removed before sealing).
+   - `lirci cache warm` preloads pinned images and Playwright toolchains from `lirci.resources.yml`.
+
+5. Provider Independence & Optional Advisory Publishing:
+   - Core execution and offline verification need zero cloud accounts.
+   - `lirci publish-check` optionally publishes Advisory results to GitHub Checks (works on GitHub Free via GitHub App), GitLab.com external commit statuses, and Bitbucket Cloud build statuses.
+
+## Production Validation
+
+Before releasing v0.6.0, LIRCI replaced legacy local CI across three private production repositories:
+- Case 01 (25-job contract & packaging graph): 14 isolated PostgreSQL matrix jobs + canonical artifact packaging; attested resume reused 13 sealed DB jobs, re-executed 12 including a fresh PostgreSQL cluster for billing, and produced a verified release artifact.
+- Case 02 (11-job sharded monorepo): 4 parallel PostgreSQL shards covering 159 test files with zero overlap (1,741 passing tests), browser verification, and Rosetta AMD64 Docker builds.
+- Case 03 (5-job release qualification pipeline): multi-image AMD64 builds with Ed25519-signed offline release receipts bound to sealed LIRCI schema 2 provenance.
+
+## Explicit Limitations (v0.6.0)
+
+- Apple Silicon macOS only (requires Lima 2.3+). Not a Linux/Windows local runner.
+- Trusted code only (`--trusted-code` required). Workflows can control the guest rootful Docker daemon; never run untrusted public fork PRs locally.
+- Bounded GitHub Actions YAML subset: unsupported syntax is refused explicitly rather than silently skipped.
+- Required merge-gate enforcement (Enforce) remains experimental; built-in publication is Advisory.
+
+## 2026 Competitor Comparison (Fact-Checked)
+
+- nektos/act (MIT, Active): Cross-platform (Linux/Windows/Mac), runs on host Docker daemon, broad GHA syntax emulation, manual `-j` targeting and mutable `--reuse` containers; no dedicated Lima VM isolation or cryptographic attested receipts.
+- Dagger (Apache-2.0 core / Dagger Cloud $0-$200+/mo, Active): Cross-platform BuildKit programmable CI engine using Go/TS/Python SDKs instead of GHA YAML; content-addressed step caching; requires rewriting YAML workflows in code.
+- Earthly / EarthBuild (MPL-2.0): Original vendor ended maintenance and shut down Earthly Cloud on July 16, 2025; community fork EarthBuild continues; uses custom Earthfile DSL rather than GHA YAML.
+- GitHub Actions Cloud (Proprietary, Active): 100% native GHA + Marketplace + untrusted PR ephemeral VMs; 2026 pricing provides $12-$300/mo allowance then $0.006/min for 2-core Linux; supports cloud "Re-run failed jobs" on the same pushed SHA (billed minutes), zero offline execution.
+- GitHub Actions Self-Hosted Runner (MIT, Active): Native GHA checks on your own hardware; persistent host by default unless wrapped in ephemeral VM/ARC infrastructure; requires GitHub cloud connection.
+- RunsOn / Blacksmith / Depot (Proprietary, Active): Drop-in remote GHA cloud runners (~$0.001-$0.004/min) using ephemeral AWS EC2 / Firecracker microVMs; cloud-only, GitHub-focused.
+- gitlab-runner exec & CircleCI Local CLI: Local execution removed in GitLab 16.0 and CircleCI CLI v1 (relegated to legacy v0).
+
+## Quick Install
+
+```sh
+brew tap artgurianov/tap
+brew trust --formula artgurianov/tap/lirci
+brew install artgurianov/tap/lirci
+lirci --version
+```

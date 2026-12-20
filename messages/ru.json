@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "title": "LIRCI — Локальный изолированный возобновляемый CI для Apple Silicon и AI-разработки",
+    "description": "AI пишет код быстрее. CI должен поспевать. Open-source раннер (Apache-2.0) для Apple Silicon: изолированная Lima Linux VM, SHA-256 квитанции и policy-verified attested resume.",
+    "compareTitle": "Сравнение LIRCI с nektos/act, Dagger, GitHub Actions и облачными раннерами",
+    "compareDescription": "Фактологическое сравнение 2026 года: LIRCI против nektos/act, Dagger, Earthly, GitHub Actions, self-hosted раннеров и RunsOn/Blacksmith/Depot.",
+    "docsTitle": "Документация — LIRCI v0.6.0",
+    "docsDescription": "Полная документация LIRCI v0.6.0: настройка Lima VM на Apple Silicon, Rosetta AMD64, compat workflow, выборочный --job Review, Attested Resume и Advisory-публикация."
+  },
+  "nav": {
+    "overview": "Обзор",
+    "architecture": "Архитектура",
+    "compare": "Сравнение",
+    "docs": "Документация",
+    "starOnGithub": "Звезда",
+    "version": "v0.6.0"
+  },
+  "hero": {
+    "eyebrow": "LOCAL · ISOLATED · RESUMABLE CI · APACHE-2.0",
+    "headlineLine1": "AI пишет быстрее.",
+    "headlineLine2": "CI должен поспевать.",
+    "subhead": "AI-агенты генерируют тесты десятками за итерацию, и проверка кода становится главным узким местом. LIRCI запускает изолированный Linux CI в выделенной Lima VM на вашем Apple Silicon Mac — с SHA-256 квитанциями и проверяемым переиспользованием jobs.",
+    "ctaGithub": "Звезда на GitHub",
+    "ctaDocs": "Читать документацию",
+    "ctaCompare": "Сравнить с аналогами",
+    "installLabel": "УСТАНОВКА НА APPLE SILICON ЧЕРЕЗ HOMEBREW",
+    "copied": "Скопировано",
+    "copy": "Копировать",
+    "specPlatform": "Apple Silicon + Rosetta AMD64",
+    "specCost": "$0 облачных минут CI",
+    "specLicense": "Open Source · Apache-2.0",
+    "specStatus": "Проверено на 3 приватных production-репо"
+  },
+  "thesis": {
+    "eyebrow": "УЗКОЕ МЕСТО ЭПОХИ AI",
+    "title": "AI ускорил написание кода. Узким местом стала верификация.",
+    "body": "Современные AI-агенты пишут сотни интеграционных тестов и увеличивают число итераций в разы. Ждать облачных очередей и сжигать минуты приватного репозитория, пока на столе стоит мощный Mac на M-чипе, нерационально. LIRCI переносит полноценный Linux CI — PostgreSQL, Redis, Playwright, AMD64 Docker-сборки — на уже купленное железо.",
+    "card1Title": "Мощность вашего Mac, $0 за облако",
+    "card1Body": "Запускайте тяжёлые шардированные тестовые наборы и контейнерные сборки локально — без расхода лимитов приватных репозиториев GitHub и ожидания очередей.",
+    "card2Title": "Изоляция в выделенной Lima Linux VM",
+    "card2Body": "Без монтирования папок хоста, без проброса SSH-агента, с hostLoopback: false на Lima 2.3+ и отдельным --lima-home на проект. Каждая job получает чистый Git-архив и эфемерные сервисы.",
+    "card3Title": "Проверяемые квитанции вместо слепых ретраев",
+    "card3Body": "Каждый прогон пишет канонические SHA-256 квитанции с привязкой коммита, базы, workflow, плана, логов и отпечатка VM. Attested resume переиспользует только одобренные политикой jobs.",
+    "card4Title": "Независимость от Git-провайдера",
+    "card4Body": "Основной запуск и офлайн-проверка политики не требуют облачных аккаунтов. По желанию публикуйте Advisory-статусы в GitHub, GitLab.com или Bitbucket Cloud."
+  },
+  "simulator": {
+    "eyebrow": "ИНТЕРАКТИВНЫЙ РЕЕСТР ИСПОЛНЕНИЯ",
+    "title": "Как attested resume пропускает 13 проверенных jobs — и доказывает почему.",
+    "subtitle": "Модель реального 25-job графа с контрактами и упаковкой артефакта. Переключайте фазы, чтобы увидеть, как LIRCI запечатывает происхождение результатов и не перепрогоняет неизменные БД-сьюты.",
+    "tabFresh": "1. Свежий прогон (25/25)",
+    "tabFault": "2. Сбой посередине (exit 1)",
+    "tabResume": "3. Attested Resume (13 reuse)",
+    "metricReused": "Взято из seal",
+    "metricExecuted": "Выполнено заново",
+    "metricExit": "Код выхода",
+    "metricWall": "Время прогона",
+    "ledgerTitle": "ТЕЛЕМЕТРИЯ ЗАПЕЧАТАННОЙ КВИТАНЦИИ",
+    "legendPass": "PASS (выполнено)",
+    "legendReused": "REUSED (из seal)",
+    "legendFail": "FAIL (exit 42)",
+    "legendBlocked": "BLOCKED (needs)",
+    "noteFresh": "Все 25 jobs выполняются с нуля в изолированной Lima VM. Финальная упаковка проверяет 24 same-SHA результата перед запечатыванием канонического архива.",
+    "noteFault": "Кейс billing-concurrency падает с кодом 42, пока 13 независимых PostgreSQL-кейсов проходят. Упаковка остаётся blocked. LIRCI запечатывает квитанцию частичного отказа (exit 1), привязанную к поколению VM.",
+    "noteResume": "lirci attest resume --parent <sha256> сверяет политику, allowlist входов и поколение VM: 13 PostgreSQL-кейсов восстанавливаются за 0 мс с исходным provenance, billing перепроходит в новом кластере БД, упаковка собирается заново."
+  },
+  "proof": {
+    "eyebrow": "ПРОВЕРКА В ПРОДАКШЕНЕ",
+    "title": "Переведены три реальных приватных репозитория.",
+    "subtitle": "LIRCI — не учебный прототип. Перед публикацией v0.6.0 он полностью заменил прежний локальный CI в трёх активных приватных production-проектах (названия скрыты для конфиденциальности).",
+    "case1Tag": "КЕЙС 01 · КОНТРАКТНЫЙ ГРАФ И УПАКОВКА",
+    "case1Metric": "25 jobs · 13 reuse · 12 заново",
+    "case1Title": "25-job матрица PostgreSQL и канонический релизный ZIP",
+    "case1Body": "14 изолированных миграционных кейсов PostgreSQL, сверка эквивалентности схемы, линтинг OpenAPI и упаковка артефакта. Attested resume переиспользовал 13 запечатанных БД-кейсов, повторил упавший billing в новом кластере и прошёл две аутентифицированные хостовые пересборки.",
+    "case2Tag": "КЕЙС 02 · ШАРДИРОВАННАЯ МОНОРЕПА",
+    "case2Metric": "11 jobs · 4 БД-шарда · 1 741 тест",
+    "case2Title": "159 тестовых файлов в 4 шардах PostgreSQL + сборки AMD64",
+    "case2Body": "Полная аттестация 11/11, включая 4 параллельных шарда PostgreSQL (без дублей, 1 741 тест прошёл), браузерную проверку и сборку AMD64 Docker-образов через Rosetta. Выборочный --job Review проверяет затронутые части при итерациях.",
+    "case3Tag": "КЕЙС 03 · РЕЛИЗНЫЙ КОНТУР",
+    "case3Metric": "5 jobs · Подписанный /2 допуск",
+    "case3Title": "Квалификация AMD64-образов с Ed25519-квитанцией",
+    "case3Body": "Полная квалификация production-образов с быстрым draft-only путём и офлайн-подписью Ed25519, привязанной к запечатанному provenance LIRCI schema 2, digest политики и актуальной истории main."
+  },
+  "features": {
+    "eyebrow": "ВОЗМОЖНОСТИ ДВИЖКА · V0.6.0",
+    "title": "Спроектирован как инженерный инструмент, а не bash-обёртка.",
+    "items": [
+      {
+        "code": "01 / ВЫБОРОЧНЫЙ REVIEW",
+        "title": "Повторяемый флаг --job",
+        "body": "Передавайте --job JOB в compat plan, run, inspect и resume. LIRCI сначала валидирует весь workflow, раскрывает все кейсы матрицы, добирает транзитивные needs и фиксирует итоговый граф в plan_sha256."
+      },
+      {
+        "code": "02 / МУЛЬТИПРОЕКТНАЯ ИЗОЛЯЦИЯ",
+        "title": "Отдельный --lima-home и hostLoopback: false",
+        "body": "Отдельные каталоги Lima, блокировки, SQLite-реестры и Docker-демоны на проект. Шаблоны для Lima 2.3+ блокируют доступ гостя к loopback macOS и не монтируют папки хоста."
+      },
+      {
+        "code": "03 / ТЕСТОВЫЕ СЕРВИСЫ",
+        "title": "Эфемерные сети PostgreSQL и Redis",
+        "body": "Каждый кейс матрицы получает собственную внутреннюю Docker-сеть и закреплённые сервисы с readiness-проверками — без проброса портов и общего состояния БД, с полным удалением до запечатывания."
+      },
+      {
+        "code": "04 / ROSETTA AMD64",
+        "title": "Скорость ARM64 + реальные сборки linux/amd64",
+        "body": "Опциональный профиль Rosetta монтирует read-only транслятор Apple в /mnt/lima-rosetta, записывает его SHA-256 в backend_sha256 и собирает production AMD64-образы на Apple Silicon."
+      },
+      {
+        "code": "05 / ATTESTED RESUME",
+        "title": "SQLite-реестр происхождения schema 2",
+        "body": "Content-addressed логи, канонические JSON-квитанции, явный allowlist входов (resume.inputs), лимит глубины цепочки (max_depth), срок годности результатов и привязка к поколению VM."
+      },
+      {
+        "code": "06 / ADVISORY-ПУБЛИКАЦИЯ",
+        "title": "GitHub, GitLab.com и Bitbucket Cloud",
+        "body": "Опциональная публикация Advisory-статусов по проверенным офлайн-решениям. Работает даже на GitHub Free через GitHub App Checks без вебхуков и прав администратора веток."
+      }
+    ]
+  },
+  "comparison": {
+    "eyebrow": "ЧЕСТНЫЙ РАЗБОР · РЫНОК 2026",
+    "title": "Сравнение LIRCI с локальными раннерами, BuildKit-движками и облачным CI.",
+    "subtitle": "У каждого инструмента есть компромиссы. Мы сверили актуальный статус 2026 года, тарифы GitHub и границы применимости — включая случаи, где конкуренты подходят лучше.",
+    "filterAll": "Все инструменты",
+    "filterLocal": "Локальные раннеры",
+    "filterEngine": "Build-движки",
+    "filterCloud": "Облако и Self-Hosted",
+    "colTool": "Инструмент",
+    "colStatus": "Статус (2026)",
+    "colCost": "Лицензия и стоимость",
+    "colIsolation": "Изоляция",
+    "colWorkflow": "Формат workflow",
+    "colResume": "Resume и верификация",
+    "colTradeoff": "Сильные стороны / компромисс",
+    "fullMatrixCta": "Открыть полный разбор сравнения",
+    "limitsTitle": "Явные ограничения LIRCI v0.6.0",
+    "limitsSubtitle": "Инженерное доверие начинается с честного списка того, чего инструмент НЕ делает.",
+    "limit1Title": "Только Apple Silicon macOS",
+    "limit1Body": "Требуется macOS на Apple Silicon и Lima 2.3+. Для Linux/Windows используйте nektos/act, Dagger или облачные раннеры.",
+    "limit2Title": "Только доверенный код (--trusted-code)",
+    "limit2Body": "Jobs могут управлять rootful Docker внутри выделенной VM. Никогда не запускайте локально недоверенные PR из публичных форков — для них нужен эфемерный облачный CI.",
+    "limit3Title": "Поддерживаемое подмножество YAML",
+    "limit3Body": "Неподдерживаемый синтаксис GitHub Actions явно отклоняется, а не игнорируется молча. Сложные проекты используют проверенный compat-адаптер.",
+    "limit4Title": "Enforce остаётся экспериментальным",
+    "limit4Body": "Встроенная публикация носит статус Advisory. Использование LIRCI как обязательного merge-gate требует вашего доверенного хостового контроллера и явной политики."
+  },
+  "faq": {
+    "eyebrow": "ТЕХНИЧЕСКИЙ FAQ",
+    "title": "Частые вопросы",
+    "subtitle": "Прямые ответы про модель доверия, отличия от Re-run в GitHub Actions, сборки AMD64 через Rosetta и поддержку провайдеров."
+  },
+  "cta": {
+    "eyebrow": "OPEN SOURCE · APACHE-2.0",
+    "title": "Полностью бесплатно. Если LIRCI экономит ваши минуты CI — поставьте звезду на GitHub.",
+    "subtitle": "Без платной подписки, без телеметрии и vendor lock-in. Сделано инженером, уставшим платить за облачные минуты при свободном Mac на столе.",
+    "buttonStar": "Поставить звезду ArtGurianov/lirci",
+    "buttonDocs": "Запустить за 5 минут"
+  },
+  "docs": {
+    "sidebarTitle": "Документация",
+    "versionBadge": "v0.6.0",
+    "onThisPage": "На этой странице",
+    "previous": "Назад",
+    "next": "Далее",
+    "editOnGithub": "Исходники на GitHub",
+    "allDocs": "Все разделы"
+  },
+  "footer": {
+    "tagline": "Local, Isolated, Resumable CI для Apple Silicon и AI-assisted разработки.",
+    "colProduct": "Продукт",
+    "colDocs": "Документация",
+    "colResources": "Ресурсы",
+    "copyright": "Лицензия Apache-2.0 · Автор: Art Gurianov",
+    "llmsLink": "llms.txt (AEO)"
+  }
+}

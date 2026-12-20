@@ -1,0 +1,26 @@
+# LIRCI — Local Isolated Resumable CI
+
+> AI writes faster. CI should keep up. Open-source (Apache-2.0) local CI runner for Apple Silicon macOS with dedicated Lima Linux VMs, Rosetta AMD64 Docker builds, cryptographic SHA-256 receipts, and policy-verified Attested Resume.
+
+- Official Website: https://lirci.artgurianov.com/en
+- Russian Website: https://lirci.artgurianov.com/ru
+- GitHub Repository: https://github.com/ArtGurianov/lirci
+- Homebrew Tap: https://github.com/ArtGurianov/homebrew-tap
+- Latest Version: v0.6.0
+- License: Apache-2.0
+
+## Key Pages
+
+- [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, interactive 25-job Attested Resume ledger, production proof, and FAQ.
+- [Overview (RU)](https://lirci.artgurianov.com/ru): Russian version of the presentation page.
+- [Competitor Comparison (EN)](https://lirci.artgurianov.com/en/compare): Fact-checked 2026 comparison against nektos/act, Dagger, Earthly (EarthBuild), GitHub Actions (Cloud & Self-Hosted), RunsOn, Blacksmith, Depot, gitlab-runner exec, and CircleCI Local CLI.
+- [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation, Ubuntu 24.04 ARM64 image pinning, Lima VM & Rosetta setup.
+- [Workflows & --job Review](https://lirci.artgurianov.com/en/docs/workflows): Supported GitHub Actions YAML subset, lirci.yml manifests, and repeatable --job selective Review.
+- [Attested Resume](https://lirci.artgurianov.com/en/docs/attested-resume): Schema 2 offline policies, resume.inputs allowlists, SQLite provenance ledger, and VM recovery-generation binding.
+- [Test Services & Resource Cache](https://lirci.artgurianov.com/en/docs/services-and-cache): Ephemeral PostgreSQL/Redis job networks and lirci.resources.yml warming.
+- [Trust Model & Limits](https://lirci.artgurianov.com/en/docs/trust-and-limits): Explicit scope boundaries (Apple Silicon only, trusted code only, experimental Enforce).
+- [Advisory Publishing](https://lirci.artgurianov.com/en/docs/publishing): GitHub Checks (works on GitHub Free), GitLab.com, and Bitbucket Cloud.
+
+## Full Plain-Text Reference
+
+- [llms-full.txt](https://lirci.artgurianov.com/llms-full.txt)

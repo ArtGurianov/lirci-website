@@ -1,0 +1,336 @@
+import type { AppLocale } from "@/i18n/routing";
+
+export type CompetitorCategory = "local" | "engine" | "cloud";
+
+export interface CompetitorRow {
+  id: string;
+  name: string;
+  url: string;
+  category: CompetitorCategory;
+  highlight?: boolean;
+  status: Record<AppLocale, string>;
+  statusTone: "active" | "deprecated" | "warning";
+  pricing: Record<AppLocale, string>;
+  isolation: Record<AppLocale, string>;
+  workflow: Record<AppLocale, string>;
+  resumability: Record<AppLocale, string>;
+  offlineAndProviders: Record<AppLocale, string>;
+  appleSiliconAmd64: Record<AppLocale, string>;
+  honestStrength: Record<AppLocale, string>;
+}
+
+export const COMPETITORS: CompetitorRow[] = [
+  {
+    id: "lirci",
+    name: "LIRCI",
+    url: "https://github.com/ArtGurianov/lirci",
+    category: "local",
+    highlight: true,
+    status: {
+      en: "Active (v0.6.0)",
+      ru: "Активен (v0.6.0)",
+    },
+    statusTone: "active",
+    pricing: {
+      en: "Apache-2.0 · $0 cloud minutes (runs on your Mac)",
+      ru: "Apache-2.0 · $0 облачных минут (работает на вашем Mac)",
+    },
+    isolation: {
+      en: "Dedicated Lima Linux VM (hostLoopback: false, no host mounts) + ephemeral Postgres/Redis per job",
+      ru: "Выделенная Lima Linux VM (hostLoopback: false, без хост-маунтов) + эфемерные Postgres/Redis на job",
+    },
+    workflow: {
+      en: "Supported GitHub Actions YAML subset + reviewed compat adapters & --job selective Review",
+      ru: "Поддерживаемое подмножество GitHub Actions YAML + compat-адаптеры и выборочный --job Review",
+    },
+    resumability: {
+      en: "Cryptographic local receipts + policy-verified attested resume on exact commit SHA (input allowlist, depth & age limits)",
+      ru: "Криптографические локальные квитанции + attested resume по политике на точном SHA (allowlist входов, глубина и TTL)",
+    },
+    offlineAndProviders: {
+      en: "100% offline core · Optional advisory publish to GitHub, GitLab.com & Bitbucket Cloud",
+      ru: "100% офлайн-ядро · Опциональная advisory-публикация в GitHub, GitLab.com и Bitbucket Cloud",
+    },
+    appleSiliconAmd64: {
+      en: "Native Apple Silicon + built-in read-only Rosetta 2 profile for linux/amd64 Docker builds",
+      ru: "Нативный Apple Silicon + встроенный read-only профиль Rosetta 2 для сборок Docker linux/amd64",
+    },
+    honestStrength: {
+      en: "Built specifically for Apple Silicon & AI-heavy private repos; trusted code only, experimental enforce",
+      ru: "Создан для Apple Silicon и приватных репо с частыми AI-прогонами; только доверенный код, enforce экспериментальный",
+    },
+  },
+  {
+    id: "act",
+    name: "nektos/act",
+    url: "https://github.com/nektos/act",
+    category: "local",
+    status: {
+      en: "Active",
+      ru: "Активен",
+    },
+    statusTone: "active",
+    pricing: {
+      en: "MIT · $0 cloud minutes",
+      ru: "MIT · $0 облачных минут",
+    },
+    isolation: {
+      en: "Host Docker daemon containers (mounts host socket by default; shares host Docker VM)",
+      ru: "Контейнеры хостового Docker (по умолчанию пробрасывает сокет хоста; общая Docker VM)",
+    },
+    workflow: {
+      en: "GitHub Actions YAML subset (broad syntax emulation; services & large images often need tuning)",
+      ru: "Подмножество GitHub Actions YAML (широкая эмуляция; services и тяжёлые образы часто требуют настройки)",
+    },
+    resumability: {
+      en: "Manual single-job targeting (-j) & mutable --reuse containers; no receipts or provenance checks",
+      ru: "Ручной запуск одной job (-j) и мутабельный --reuse контейнеров; без квитанций и проверки происхождения",
+    },
+    offlineAndProviders: {
+      en: "Local once images/actions cached · GitHub Actions YAML only",
+      ru: "Локально после кэширования образов · Только формат GitHub Actions",
+    },
+    appleSiliconAmd64: {
+      en: "Manual --container-architecture linux/amd64 via host Docker Desktop / Colima emulation",
+      ru: "Ручной флаг --container-architecture linux/amd64 через эмуляцию хостового Docker",
+    },
+    honestStrength: {
+      en: "Cross-platform (Linux, Windows, Intel & Apple Silicon Mac); huge community; no separate Lima VM",
+      ru: "Кроссплатформенный (Linux, Windows, Intel и Apple Silicon Mac); большое сообщество; без отдельной Lima VM",
+    },
+  },
+  {
+    id: "dagger",
+    name: "Dagger",
+    url: "https://dagger.io",
+    category: "engine",
+    status: {
+      en: "Active",
+      ru: "Активен",
+    },
+    statusTone: "active",
+    pricing: {
+      en: "Apache-2.0 core ($0 local) · Dagger Cloud $0–$200+/mo",
+      ru: "Apache-2.0 ядро ($0 локально) · Dagger Cloud $0–$200+/мес",
+    },
+    isolation: {
+      en: "BuildKit-based Dagger Engine container running on host Docker / Podman / Colima",
+      ru: "BuildKit-движок Dagger в контейнере поверх хостового Docker / Podman / Colima",
+    },
+    workflow: {
+      en: "Custom programmable SDKs (Go, TypeScript, Python, etc.) — requires rewriting YAML pipelines",
+      ru: "Собственные SDK (Go, TypeScript, Python и др.) — требует переписать YAML-пайплайны в код",
+    },
+    resumability: {
+      en: "BuildKit content-addressed step cache; no GHA YAML receipts or offline attestation policies",
+      ru: "Content-addressed кэш шагов BuildKit; без GHA YAML-квитанций и офлайн-политик аттестации",
+    },
+    offlineAndProviders: {
+      en: "Local parity once cached · Provider-agnostic (runs inside any CI)",
+      ru: "Локальный паритет при кэше · Провайдеро-независимый (запускается в любом CI)",
+    },
+    appleSiliconAmd64: {
+      en: "BuildKit multi-platform calls via host container runtime binfmt (QEMU / Rosetta)",
+      ru: "Мультиплатформенный BuildKit через binfmt хостового Docker (QEMU / Rosetta)",
+    },
+    honestStrength: {
+      en: "Cross-platform; typed programming languages & reusable module ecosystem; fine-grained step cache; Cloud traces",
+      ru: "Кроссплатформенность; типизированные языки и экосистема модулей; пошаговый кэш; трассировка в Dagger Cloud",
+    },
+  },
+  {
+    id: "earthly",
+    name: "Earthly (EarthBuild)",
+    url: "https://github.com/EarthBuild/earthbuild",
+    category: "engine",
+    status: {
+      en: "Vendor unmaintained (Jul 2025) · Community fork",
+      ru: "Вендор закрыл поддержку (июль 2025) · Форк EarthBuild",
+    },
+    statusTone: "warning",
+    pricing: {
+      en: "MPL-2.0 · Earthly Cloud shut down Jul 2025",
+      ru: "MPL-2.0 · Earthly Cloud закрыт в июле 2025",
+    },
+    isolation: {
+      en: "BuildKit daemon container (earthly-buildkitd) on host Docker / Podman",
+      ru: "Контейнер BuildKit (earthly-buildkitd) поверх хостового Docker / Podman",
+    },
+    workflow: {
+      en: "Custom Earthfile DSL (Dockerfile + Makefile hybrid) — not GitHub Actions YAML",
+      ru: "Собственный DSL Earthfile (гибрид Dockerfile + Makefile) — не совместим с GitHub Actions YAML",
+    },
+    resumability: {
+      en: "BuildKit target & layer caching; no cryptographic job receipts or policy-verified resume",
+      ru: "Кэш слоёв и таргетов BuildKit; без криптографических квитанций и policy-verified resume",
+    },
+    offlineAndProviders: {
+      en: "Local once cached · Provider-agnostic across remote CIs",
+      ru: "Локально при кэше · Работает поверх любого удалённого CI",
+    },
+    appleSiliconAmd64: {
+      en: "Supports --platform=linux/amd64 via host BuildKit + QEMU/Rosetta",
+      ru: "Поддержка --platform=linux/amd64 через хостовый BuildKit + QEMU/Rosetta",
+    },
+    honestStrength: {
+      en: "Cross-platform; clean Dockerfile+Makefile ergonomics if adopting the community fork",
+      ru: "Кроссплатформенность; удобный синтаксис Dockerfile+Makefile при использовании форка EarthBuild",
+    },
+  },
+  {
+    id: "github-actions",
+    name: "GitHub Actions (Cloud)",
+    url: "https://github.com/features/actions",
+    category: "cloud",
+    status: {
+      en: "Active (Standard)",
+      ru: "Активен (индустриальный стандарт)",
+    },
+    statusTone: "active",
+    pricing: {
+      en: "Proprietary · $12–$300/mo allowance, then $0.006/min (2-core Linux, 2026 rates)",
+      ru: "Проприетарный · Лимит $12–$300/мес, далее $0.006/мин (2-core Linux, тарифы 2026)",
+    },
+    isolation: {
+      en: "Fresh ephemeral cloud VM per job (safe for untrusted public fork PRs)",
+      ru: "Свежая эфемерная облачная VM на каждую job (безопасно для недоверенных форков)",
+    },
+    workflow: {
+      en: "100% native GitHub Actions YAML + full Marketplace, OIDC & Environments",
+      ru: "100% нативный GitHub Actions YAML + весь Marketplace, OIDC и Environments",
+    },
+    resumability: {
+      en: "Supports cloud “Re-run failed jobs” on same pushed SHA (30d / 50x cap; bills new minutes)",
+      ru: "Есть облачный «Re-run failed jobs» на том же запушенном SHA (лимит 30д / 50 раз; списывает минуты)",
+    },
+    offlineAndProviders: {
+      en: "Cloud-only (zero offline execution) · GitHub only",
+      ru: "Только облако (нет офлайн-запуска) · Только GitHub",
+    },
+    appleSiliconAmd64: {
+      en: "Native cloud linux/amd64, linux/arm64, Windows & macOS runners",
+      ru: "Нативные облачные раннеры linux/amd64, linux/arm64, Windows и macOS",
+    },
+    honestStrength: {
+      en: "Zero local setup; authoritative required branch-protection checks; untrusted PR sandboxing; Windows/macOS/GPU",
+      ru: "Без локальной настройки; авторитетные required checks; изоляция недоверенных PR; Windows/macOS/GPU",
+    },
+  },
+  {
+    id: "gha-self-hosted",
+    name: "GHA Self-Hosted Runner",
+    url: "https://github.com/actions/runner",
+    category: "cloud",
+    status: {
+      en: "Active",
+      ru: "Активен",
+    },
+    statusTone: "active",
+    pricing: {
+      en: "MIT · $0 GitHub fee (2026 platform fee postponed) + your own hardware/VM",
+      ru: "MIT · $0 комиссии GitHub (сбор 2026 отложен) + своё железо/сервер",
+    },
+    isolation: {
+      en: "Persistent host process by default; ephemeral VM isolation requires DIY (ARC / Tart / Lima)",
+      ru: "Постоянный процесс на хосте по умолчанию; эфемерные VM требуют своей обвязки (ARC / Tart / Lima)",
+    },
+    workflow: {
+      en: "100% native GitHub Actions YAML (depends on tools preinstalled on runner)",
+      ru: "100% нативный GitHub Actions YAML (зависит от окружения раннера)",
+    },
+    resumability: {
+      en: "Inherits GitHub cloud “Re-run failed jobs” (same pushed SHA; no local offline receipts)",
+      ru: "Наследует облачный «Re-run failed jobs» GitHub (без локальных офлайн-квитанций)",
+    },
+    offlineAndProviders: {
+      en: "Requires live GitHub cloud connection · GitHub only",
+      ru: "Требует постоянного подключения к GitHub · Только GitHub",
+    },
+    appleSiliconAmd64: {
+      en: "DIY setup if provisioning Lima + Rosetta + ephemeral reset on Apple Silicon",
+      ru: "Самостоятельная сборка Lima + Rosetta + сброса состояния на Apple Silicon",
+    },
+    honestStrength: {
+      en: "Native required PR checks, GitHub UI logs, full Marketplace, OIDC & team-wide fleet scaling",
+      ru: "Нативные required checks, логи в UI GitHub, весь Marketplace, OIDC и масштабирование на команду",
+    },
+  },
+  {
+    id: "cloud-runners",
+    name: "RunsOn / Blacksmith / Depot",
+    url: "https://runs-on.com",
+    category: "cloud",
+    status: {
+      en: "Active",
+      ru: "Активны",
+    },
+    statusTone: "active",
+    pricing: {
+      en: "Proprietary · ~$0.001–$0.004/min (+ AWS Spot or SaaS plan)",
+      ru: "Проприетарные · ~$0.001–$0.004/мин (+ AWS Spot или тариф SaaS)",
+    },
+    isolation: {
+      en: "Ephemeral AWS EC2 / Firecracker microVMs per job",
+      ru: "Эфемерные AWS EC2 / Firecracker microVM на каждую job",
+    },
+    workflow: {
+      en: "100% drop-in GitHub Actions YAML (runs-on swap)",
+      ru: "100% drop-in GitHub Actions YAML (достаточно поменять runs-on)",
+    },
+    resumability: {
+      en: "Standard GitHub cloud re-run; Depot adds persistent remote BuildKit cache",
+      ru: "Стандартный облачный перезапуск GitHub; Depot добавляет удалённый кэш BuildKit",
+    },
+    offlineAndProviders: {
+      en: "Cloud-only · GitHub Actions focused (Depot CLI also builds images anywhere)",
+      ru: "Только облако · Ориентированы на GitHub Actions (Depot CLI также собирает образы везде)",
+    },
+    appleSiliconAmd64: {
+      en: "Native cloud x86_64 & ARM64 VMs with fast NVMe/remote Docker cache",
+      ru: "Нативные облачные x86_64 и ARM64 VM с быстрым NVMe/удалённым кэшем Docker",
+    },
+    honestStrength: {
+      en: "Team-scale cloud speed & 2–6x cost savings vs GitHub-hosted with zero local compute load",
+      ru: "Командная скорость в облаке и экономия 2–6x к тарифам GitHub без нагрузки на ноутбук",
+    },
+  },
+  {
+    id: "gitlab-circleci-local",
+    name: "gitlab-runner exec / CircleCI Local",
+    url: "https://gitlab.com/gitlab-org/gitlab-runner",
+    category: "local",
+    status: {
+      en: "Removed (GitLab 16.0 / CircleCI CLI v1)",
+      ru: "Удалены (GitLab 16.0 / CircleCI CLI v1)",
+    },
+    statusTone: "deprecated",
+    pricing: {
+      en: "MIT · Discontinued for local execution",
+      ru: "MIT · Локальный запуск снят с поддержки",
+    },
+    isolation: {
+      en: "Legacy single-job host Docker containers only",
+      ru: "Исторически только одиночные контейнеры хостового Docker",
+    },
+    workflow: {
+      en: "Vendor-locked YAML (.gitlab-ci.yml / .circleci/config.yml)",
+      ru: "Привязка к одному провайдеру (.gitlab-ci.yml / .circleci/config.yml)",
+    },
+    resumability: {
+      en: "None (no multi-job DAG orchestration or resume)",
+      ru: "Нет (не поддерживали многошаговый DAG и resume)",
+    },
+    offlineAndProviders: {
+      en: "No longer supported in current releases",
+      ru: "Не поддерживается в актуальных релизах",
+    },
+    appleSiliconAmd64: {
+      en: "Deprecated / frequent drift vs remote runners",
+      ru: "Устарело / частые расхождения с облачными раннерами",
+    },
+    honestStrength: {
+      en: "Clear signal of why dedicated local CI matters: cloud CI vendors abandoned first-party local runners",
+      ru: "Наглядный сигнал рынка: облачные CI-вендоры отказались от поддержки собственных локальных раннеров",
+    },
+  },
+];

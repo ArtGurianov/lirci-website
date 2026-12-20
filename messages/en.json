@@ -1,0 +1,176 @@
+{
+  "meta": {
+    "title": "LIRCI — Local Isolated Resumable CI for Apple Silicon & AI Workflows",
+    "description": "AI writes faster. CI should keep up. Open-source Apache-2.0 local CI runner for Apple Silicon with isolated Lima Linux VMs, cryptographic receipts, and policy-verified attested resume.",
+    "compareTitle": "LIRCI vs nektos/act, Dagger, GitHub Actions & Cloud Runners",
+    "compareDescription": "Fact-checked 2026 technical comparison of LIRCI against nektos/act, Dagger, Earthly, GitHub Actions, self-hosted runners, and RunsOn/Blacksmith/Depot.",
+    "docsTitle": "Documentation — LIRCI v0.6.0",
+    "docsDescription": "Complete documentation for LIRCI v0.6.0: Apple Silicon Lima VM setup, Rosetta AMD64 builds, compat workflows, selective --job Review, Attested Resume, and Advisory publishing."
+  },
+  "nav": {
+    "overview": "Overview",
+    "architecture": "Architecture",
+    "compare": "Compare",
+    "docs": "Docs",
+    "starOnGithub": "Star",
+    "version": "v0.6.0"
+  },
+  "hero": {
+    "eyebrow": "LOCAL · ISOLATED · RESUMABLE CI · APACHE-2.0",
+    "headlineLine1": "AI writes faster.",
+    "headlineLine2": "CI should keep up.",
+    "subhead": "AI agents generate tests at machine speed, turning verification into your cost and latency bottleneck. LIRCI runs isolated Linux CI inside a dedicated Lima VM on your Apple Silicon Mac — with SHA-256 receipts and policy-verified job resume.",
+    "ctaGithub": "Star on GitHub",
+    "ctaDocs": "Read the Docs",
+    "ctaCompare": "Compare Tools",
+    "installLabel": "INSTALL ON APPLE SILICON VIA HOMEBREW",
+    "copied": "Copied",
+    "copy": "Copy",
+    "specPlatform": "Apple Silicon + Rosetta AMD64",
+    "specCost": "$0 cloud CI minutes",
+    "specLicense": "Apache-2.0 Open Source",
+    "specStatus": "Production-proven across 3 private repos"
+  },
+  "thesis": {
+    "eyebrow": "THE AI-ERA BOTTLENECK",
+    "title": "AI made writing code faster. Verification is becoming the bottleneck.",
+    "body": "Modern coding agents write hundreds of integration tests and iterate relentlessly. Waiting on remote queues and burning private-repo cloud minutes while an M-series Mac sits idle on your desk makes no sense. LIRCI keeps the full Linux execution model — PostgreSQL, Redis, Playwright, AMD64 Docker builds — directly on hardware you already own.",
+    "card1Title": "Your Mac's compute, $0 cloud burn",
+    "card1Body": "Run heavy multi-shard test suites and container builds locally without touching GitHub Actions private-repo minute quotas or waiting for remote runners.",
+    "card2Title": "Dedicated Lima Linux VM isolation",
+    "card2Body": "No host folders mounted, no SSH agent forwarding, hostLoopback: false on Lima 2.3+, and separate --lima-home directories per project. Each job gets a bounded Git archive and ephemeral services.",
+    "card3Title": "Verified receipts, not blind retries",
+    "card3Body": "Every run produces canonical SHA-256 receipts binding commit, base, workflow, plan, logs, and runtime fingerprint. Attested resume reuses only explicitly policy-approved jobs.",
+    "card4Title": "Provider-independent by design",
+    "card4Body": "Core execution and offline policy verification need zero cloud accounts. Optionally publish Advisory checks to GitHub, GitLab.com, or Bitbucket Cloud."
+  },
+  "simulator": {
+    "eyebrow": "INTERACTIVE EXECUTION LEDGER",
+    "title": "Watch attested resume skip 13 verified jobs — and prove why.",
+    "subtitle": "Modelled directly on a real 25-job contract & packaging workflow. Toggle execution phases to inspect how LIRCI seals job provenance and reuses verified results without repeating immutable database suites.",
+    "tabFresh": "1. Fresh Run (25/25)",
+    "tabFault": "2. Mid-Run Failure (exit 1)",
+    "tabResume": "3. Attested Resume (13 reused)",
+    "metricReused": "Reused from seal",
+    "metricExecuted": "Executed fresh",
+    "metricExit": "Exit code",
+    "metricWall": "Wall time",
+    "ledgerTitle": "SEALED RECEIPT TELEMETRY",
+    "legendPass": "PASS (executed)",
+    "legendReused": "REUSED (verified seal)",
+    "legendFail": "FAIL (exit 42)",
+    "legendBlocked": "BLOCKED (needs)",
+    "noteFresh": "All 25 jobs execute from scratch inside the isolated Lima VM. Packaging verifies 24 same-SHA dependency outputs before sealing the canonical artifact.",
+    "noteFault": "Billing concurrency job exits 42 while 13 independent PostgreSQL cases pass. Packaging stays blocked. LIRCI seals a verifiable partial failure receipt (exit 1) bound to this VM generation.",
+    "noteResume": "lirci attest resume --parent <sha256> verifies policy, input allowlist, and VM generation: 13 PostgreSQL jobs restore in 0 ms with original provenance, billing reruns in a fresh DB cluster, and packaging builds fresh."
+  },
+  "proof": {
+    "eyebrow": "PRODUCTION VALIDATION",
+    "title": "Cut over across three real private repositories.",
+    "subtitle": "LIRCI was not built as a toy demo. Before releasing v0.6.0, it replaced legacy local CI across three active private production codebases (anonymized here to protect private repo details).",
+    "case1Tag": "CASE 01 · CONTRACT & PACKAGING GRAPH",
+    "case1Metric": "25 jobs · 13 reused · 12 rerun",
+    "case1Title": "25-job PostgreSQL matrix & canonical release ZIP",
+    "case1Body": "14 isolated PostgreSQL migration suites plus schema equivalence, OpenAPI lint, and final artifact packaging. Attested resume reused 13 sealed DB jobs, re-executed the failing billing case in a fresh PostgreSQL cluster, and passed two authenticated host rebuilds.",
+    "case2Tag": "CASE 02 · SHARDED MONOREPO",
+    "case2Metric": "11 jobs · 4 DB shards · 1,741 tests",
+    "case2Title": "159 test files across 4 PostgreSQL shards + AMD64 builds",
+    "case2Body": "Full 11/11 attestation including 4 parallel PostgreSQL shards (zero duplicate files, 1,741 passing tests), browser verification, and Rosetta AMD64 Docker image builds. Selective --job Review isolates affected suites during iteration.",
+    "case3Tag": "CASE 03 · RELEASE QUALIFICATION",
+    "case3Metric": "5 jobs · Signed /2 offline proof",
+    "case3Title": "Multi-image AMD64 qualification with Ed25519 release receipts",
+    "case3Body": "Full production container qualification with draft-only fast path and Ed25519-signed release receipts bound to sealed LIRCI schema 2 provenance, policy digest, and live main ancestry verification."
+  },
+  "features": {
+    "eyebrow": "ENGINE CAPABILITIES · V0.6.0",
+    "title": "Built like an instrument, not a shell wrapper.",
+    "items": [
+      {
+        "code": "01 / SELECTIVE REVIEW",
+        "title": "Repeatable --job selection",
+        "body": "Pass --job JOB on compat plan, run, inspect, and resume. LIRCI validates the complete workflow first, expands every case of a matrix job, pulls in transitive needs, and binds the graph to plan_sha256."
+      },
+      {
+        "code": "02 / MULTI-PROJECT ISOLATION",
+        "title": "Per-project --lima-home & hostLoopback: false",
+        "body": "Keep separate Lima directories, locks, SQLite ledgers, and Docker daemons per project. Shipped Lima 2.3+ templates block guest access to macOS loopback services and mount zero host folders."
+      },
+      {
+        "code": "03 / TEST SERVICES",
+        "title": "Ephemeral PostgreSQL & Redis networks",
+        "body": "Each matrix case spins up its own internal guest Docker network and pinned service containers with readiness probes — no published ports, no shared DB state, torn down before sealing."
+      },
+      {
+        "code": "04 / ROSETTA AMD64",
+        "title": "Native ARM64 speed + AMD64 Docker builds",
+        "body": "Opt-in Rosetta profile mounts Apple's read-only translator at /mnt/lima-rosetta, hashes the translator into backend_sha256, and runs real linux/amd64 container builds on Apple Silicon."
+      },
+      {
+        "code": "05 / ATTESTED RESUME",
+        "title": "Schema 2 SQLite provenance ledger",
+        "body": "Content-addressed logs, canonical JSON receipts, explicit input allowlists (resume.inputs), bounded chain depth (max_depth), max job age, and VM recovery-generation binding."
+      },
+      {
+        "code": "06 / ADVISORY PUBLISH",
+        "title": "GitHub, GitLab.com & Bitbucket Cloud",
+        "body": "Publish optional Advisory checks from verified offline decisions. Works on GitHub Free via GitHub App Checks without webhooks or branch-admin permissions."
+      }
+    ]
+  },
+  "comparison": {
+    "eyebrow": "HONEST BENCHMARK · 2026 LANDSCAPE",
+    "title": "How LIRCI compares to local runners, BuildKit engines, and cloud CI.",
+    "subtitle": "Every tool involves trade-offs. We verified 2026 status, GitHub pricing, and architectural boundaries across the ecosystem — including where competitors beat LIRCI.",
+    "filterAll": "All Tools",
+    "filterLocal": "Local Runners",
+    "filterEngine": "Build Engines",
+    "filterCloud": "Cloud & Self-Hosted",
+    "colTool": "Tool",
+    "colStatus": "Status (2026)",
+    "colCost": "License & Cost",
+    "colIsolation": "Isolation",
+    "colWorkflow": "Workflow Format",
+    "colResume": "Resume & Verification",
+    "colTradeoff": "Best Fit / Honest Trade-off",
+    "fullMatrixCta": "Open full comparison guide",
+    "limitsTitle": "Explicit boundaries of LIRCI v0.6.0",
+    "limitsSubtitle": "Engineering trust comes from stating what a tool does NOT do.",
+    "limit1Title": "Apple Silicon macOS only",
+    "limit1Body": "Requires macOS on Apple Silicon with Lima 2.3+. Use nektos/act, Dagger, or cloud runners on Linux/Windows machines.",
+    "limit2Title": "Trusted code only (--trusted-code)",
+    "limit2Body": "Jobs can drive rootful Docker inside the dedicated VM. Never execute untrusted public fork PRs locally — use ephemeral cloud CI.",
+    "limit3Title": "Bounded workflow subset",
+    "limit3Body": "Refuses unsupported GitHub Actions syntax explicitly instead of silently skipping semantics. Complex repos use a reviewed compat adapter.",
+    "limit4Title": "Enforce remains experimental",
+    "limit4Body": "Built-in publishing is Advisory. Using LIRCI as a required merge gate requires your own trusted host controller and explicit policy."
+  },
+  "faq": {
+    "eyebrow": "TECHNICAL Q&A",
+    "title": "Frequently asked questions",
+    "subtitle": "Direct answers on trust boundaries, GitHub Actions re-runs, Rosetta AMD64 builds, and provider support."
+  },
+  "cta": {
+    "eyebrow": "OPEN SOURCE · APACHE-2.0",
+    "title": "Free forever. If LIRCI saves you CI minutes, leave a star on GitHub.",
+    "subtitle": "No cloud subscription, no telemetry, no lock-in. Built for engineers tired of burning cloud quotas on local compute.",
+    "buttonStar": "Star ArtGurianov/lirci",
+    "buttonDocs": "Get Started in 5 Minutes"
+  },
+  "docs": {
+    "sidebarTitle": "Documentation",
+    "versionBadge": "v0.6.0",
+    "onThisPage": "On this page",
+    "previous": "Previous",
+    "next": "Next",
+    "editOnGithub": "View source on GitHub",
+    "allDocs": "All Guides"
+  },
+  "footer": {
+    "tagline": "Local, Isolated, Resumable CI for Apple Silicon and AI-assisted engineering workflows.",
+    "colProduct": "Product",
+    "colDocs": "Documentation",
+    "colResources": "Resources",
+    "copyright": "Apache-2.0 License · Built by Art Gurianov",
+    "llmsLink": "llms.txt (AEO)"
+  }
+}
