@@ -9,6 +9,30 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.7.0",
+    tag: "v0.7.0",
+    summary: {
+      en: "Agent-native local CI: stdlib MCP server, guided VM onboarding with pinned GPG verification, persistent Rosetta binfmt, and read-only attest preflight.",
+      ru: "Agent-native локальный CI: stdlib MCP-сервер, упрощённый onboarding VM с пиннованным GPG, устойчивая регистрация Rosetta binfmt и read-only attest preflight.",
+    },
+    highlights: {
+      en: [
+        "Added stdlib JSON-RPC 2.0 MCP server (lirci mcp) — read-only and fail-closed by default, scoped by --allowed-repo/--default-repo and --allowed-root with O_NOFOLLOW path checks, best-effort secret scrubbing, byte-exact Content-Length & NDJSON framing, and opt-in --allow-execution for diagnostic compat run/resume (attest mutation and publish-check are intentionally excluded).",
+        "Added lirci vm init and lirci vm status with VM templates packaged inside the wheel, non-overwrite VM_HOME_EXISTS protection, and pinned GPG verification (--verify-gpg + --gpg-fingerprint + optional isolated --gpg-keyring).",
+        "Persisted Rosetta virtiofs mount (/etc/fstab) and x86-64 binfmt registration (/etc/binfmt.d/rosetta.conf) across VM reboots, with doctor amd64_binfmt reporting and LIMA_ROSETTA_BINFMT_DISABLED refusal.",
+        "Added read-only advisory lirci attest preflight [--parent SHA256] [--offline] to forecast reusable_jobs vs execute_jobs, flag EMPTY_RESUME_INPUTS / PARTIAL_RESUME_INPUTS, and check live VM generation without mutating intents.sqlite3 or consuming authorization.",
+        "Preserved backend_sha256 compatibility for unchanged v0.6.0 Lima VMs; upgrading changes runner_sha256, so start fresh runs and update execution.runner_sha256 in attestation policies.",
+      ],
+      ru: [
+        "Добавлен stdlib JSON-RPC 2.0 MCP-сервер (lirci mcp): read-only и fail-closed по умолчанию, ограничен операторскими --allowed-repo/--default-repo и --allowed-root с O_NOFOLLOW-проверками, best-effort маскировкой секретов, байтовым Content-Length и NDJSON framing, и опциональным --allow-execution для диагностических compat run/resume (attest run/resume/verify и publish-check намеренно не выставлены).",
+        "Добавлены команды lirci vm init и lirci vm status с шаблонами VM внутри wheel, защитой от перезаписи существующей VM (VM_HOME_EXISTS) и пиннованной GPG-проверкой (--verify-gpg + --gpg-fingerprint + изолированный --gpg-keyring).",
+        "Закреплены монтирование vz-rosetta (/etc/fstab) и регистрация x86-64 binfmt (/etc/binfmt.d/rosetta.conf) после перезапуска VM, добавлено поле amd64_binfmt в doctor и явный отказ LIMA_ROSETTA_BINFMT_DISABLED.",
+        "Добавлен read-only advisory lirci attest preflight [--parent SHA256] [--offline] для прогноза reusable_jobs и execute_jobs, предупреждений EMPTY_RESUME_INPUTS / PARTIAL_RESUME_INPUTS и сверки поколения VM без записи в intents.sqlite3 и расходования авторизации.",
+        "Сохранена совместимость backend_sha256 для неизменных Lima VM из v0.6.0; обновление меняет runner_sha256 — выполните свежий прогон и обновите execution.runner_sha256 в политиках.",
+      ],
+    },
+  },
+  {
     version: "0.6.0",
     tag: "v0.6.0",
     summary: {

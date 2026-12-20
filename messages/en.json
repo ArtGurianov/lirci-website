@@ -1,13 +1,13 @@
 {
   "meta": {
-    "title": "LIRCI — Local CI with Verifiable Job Reuse",
-    "description": "AI writes faster. CI should keep up. Local-first, provider-independent CI runner for Apple Silicon with managed Lima VMs and policy-verified Attested Resume.",
+    "title": "LIRCI — Agent-Native Local CI with Verifiable Job Reuse",
+    "description": "AI writes faster. CI should keep up. Agent-native local CI for Apple Silicon with managed Lima VMs, stdlib MCP server, and policy-verified Attested Resume.",
     "compareTitle": "LIRCI vs nektos/act, Dagger, GitHub Actions & Self-Hosted Runners",
     "compareDescription": "Built-in capability matrix and 2026 feature comparison of LIRCI against nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger, Earthly, and RunsOn/Blacksmith/Depot.",
     "docsTitle": "Documentation — LIRCI",
-    "docsDescription": "Complete LIRCI documentation: Apple Silicon Lima VM setup, Rosetta AMD64 builds, compat workflows, selective --job Review, Attested Resume, and Advisory publishing.",
+    "docsDescription": "Complete LIRCI v0.7.0 documentation: guided Apple Silicon Lima VM onboarding, MCP server for AI agents, Rosetta AMD64 builds, selective --job Review, attest preflight, Attested Resume, and Advisory publishing.",
     "changelogTitle": "Changelog — LIRCI Releases",
-    "changelogDescription": "Release history of LIRCI from v0.2.0 through v0.6.0: selective --job Review, --lima-home, lirci.yml manifests, Rosetta AMD64, and Attested Resume."
+    "changelogDescription": "Release history of LIRCI from v0.2.0 through v0.7.0: stdlib MCP server, guided VM onboarding, attest preflight, selective --job Review, Rosetta AMD64, and Attested Resume."
   },
   "nav": {
     "overview": "Overview",
@@ -18,20 +18,20 @@
     "starOnGithub": "Star"
   },
   "hero": {
-    "eyebrow": "LOCAL-FIRST · PROVIDER-INDEPENDENT · POLICY-VERIFIED RESUME",
+    "eyebrow": "LOCAL-FIRST · MCP-NATIVE · POLICY-VERIFIED · PROVIDER-INDEPENDENT",
     "headlineLine1": "AI writes faster.",
     "headlineLine2": "CI should keep up.",
-    "subhead": "Local CI with verifiable job reuse. Run trusted pipelines on your Apple Silicon Mac, resume failed runs using policy-verified results, and keep control of your code, compute, and execution evidence.",
+    "subhead": "Agent-native local CI with verifiable job reuse. Run Linux CI on Apple Silicon. Let your AI agents diagnose failures and resume pipelines using verified job evidence.",
     "ctaStart": "Get Started",
     "ctaGithub": "Star on GitHub",
     "ctaCompare": "Compare Capabilities",
     "installLabel": "INSTALL ON APPLE SILICON VIA HOMEBREW",
     "copied": "Copied",
     "copy": "Copy",
-    "specPlatform": "Local CI runner (Apple Silicon)",
-    "specCost": "Resumable execution engine",
-    "specLicense": "CI evidence & verification",
-    "specTrust": "Apache-2.0 · Trusted code only"
+    "specPlatform": "Local-first execution",
+    "specCost": "Native MCP integration",
+    "specLicense": "Policy-verified resume",
+    "specTrust": "Provider independence · Apache-2.0"
   },
   "thesis": {
     "eyebrow": "THREE CATEGORIES IN ONE ENGINE",
@@ -119,16 +119,16 @@
     "shippedLabel": "SHIPPED TODAY",
     "nextLabel": "PRIORITY QUEUE",
     "shipped": [
-      "Dedicated per-project Lima VM (--lima-home, hostLoopback: false) & Rosetta AMD64 profile",
-      "Reviewed compat workflows, lirci.yml manifests, and selective --job Review",
-      "Attested Resume (schema 2), SQLite provenance ledger, and disposable test services",
-      "Advisory publishing to GitHub Checks, GitLab.com, and Bitbucket Cloud"
+      "Stdlib MCP server (lirci mcp) with fail-closed allowlists, secret scrubbing, and opt-in diagnostic resume",
+      "Guided VM onboarding (lirci vm init --verify-gpg --gpg-fingerprint) & persistent Rosetta AMD64 binfmt",
+      "Read-only lirci attest preflight, Attested Resume (schema 2), SQLite provenance ledger & selective --job Review",
+      "Dedicated per-project Lima VM (--lima-home, hostLoopback: false) & Advisory publishing (GitHub, GitLab.com, Bitbucket)"
     ],
     "next": [
-      "P0 · Minimal-step VM onboarding + read-only attest preflight & binfmt doctor check",
-      "P0 · Public reproducible benchmarks comparing LIRCI vs. nektos/act & GitHub Self-Hosted",
-      "P1 · Structured CLI & MCP server for AI coding agents (plan, run --job, inspect, resume)",
-      "P1 (Research) · Safe policy-verified job reuse across consecutive commits + wider GHA YAML"
+      "P0 · Public reproducible MCP + resume walkthrough demo and head-to-head benchmarks vs. act & GitHub Self-Hosted",
+      "P1 · Safe policy-verified job reuse across consecutive commits for AI coding iteration loops (research)",
+      "P1 · Broader GitHub Actions YAML compatibility while preserving explicit fail-closed refusal",
+      "P2 · Native Linux backend and expanded real-world community adoption"
     ]
   },
   "features": {
@@ -219,7 +219,7 @@
     "allDocs": "All Guides"
   },
   "footer": {
-    "tagline": "Local CI with verifiable job reuse — for Apple Silicon and AI-assisted engineering workflows.",
+    "tagline": "Agent-native local CI with verifiable job reuse — for Apple Silicon and AI-assisted engineering workflows.",
     "colProduct": "Product",
     "colDocs": "Documentation",
     "colResources": "Resources",

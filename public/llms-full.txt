@@ -2,46 +2,47 @@
 
 Website: https://lirci.artgurianov.com
 Repository: https://github.com/ArtGurianov/lirci
-Version: 0.6.0
+Version: 0.7.0
 License: Apache-2.0
 Author: Art Gurianov
 
 ## Summary
 
-LIRCI is an open-source local CI runner built for Apple Silicon macOS and AI-assisted software engineering. Because AI coding agents generate large test suites and iterate rapidly, cloud CI minutes and queue latency become a bottleneck on private repositories. LIRCI executes a supported subset of GitHub Actions workflows against an exact local Git commit inside a dedicated per-project Lima ARM64 Linux VM (with optional read-only Rosetta 2 support for linux/amd64 Docker builds), writes content-addressed SHA-256 receipts, and enables policy-verified job resume (Attested Resume) without requiring a Git hosting account or spending cloud CI minutes.
+LIRCI is an open-source, agent-native local CI runner with verifiable job reuse, built for Apple Silicon macOS and AI-assisted software engineering. AI coding agents generate large test suites and iterate rapidly, making cloud CI latency and quotas a bottleneck. LIRCI executes a supported subset of GitHub Actions workflows against an exact local Git commit inside a dedicated per-project Lima ARM64 Linux VM (with persistent read-only Rosetta 2 support for linux/amd64 Docker builds), exposes a fail-closed stdlib MCP server (`lirci mcp`) so AI agents can plan, diagnose, and resume diagnostic workflows, writes content-addressed SHA-256 receipts, and supports offline policy-verified Attested Resume with read-only `attest preflight`.
 
-## Core Capabilities (v0.6.0)
+## Core Capabilities (v0.7.0)
 
-1. Dedicated Per-Project Lima Linux VM Isolation:
-   - Plain-mode ARM64 Ubuntu 24.04 VM managed by Lima 2.3+.
-   - No project or home-directory mounts, no SSH agent forwarding, no host Docker socket, and `networkOpts.hostLoopback: false`.
-   - Separate `--lima-home /absolute/private/path` per project for independent VM instances, locks, runtime recovery state, and guest Docker daemons; the controller SQLite ledger is selected separately via `--state`.
-   - Optional Rosetta profile (`vm/lima-rosetta.yaml.in`) mounts only Apple's read-only runtime at `/mnt/lima-rosetta` via virtiofs for real `linux/amd64` Docker builds.
+1. Native MCP Server for AI Coding Agents (`lirci mcp`):
+   - Zero-dependency stdlib JSON-RPC 2.0 server over stdio supporting NDJSON and byte-exact `Content-Length` framing (`2024-11-05`, `2025-03-26`, `2025-06-18`).
+   - Read-only and fail-closed by default: exposes `lirci_doctor`, `lirci_config_show`, `lirci_compat_plan`, `lirci_compat_inspect`, `lirci_job_log`, and advisory `lirci_attest_preflight`.
+   - Opt-in diagnostic execution (`lirci_compat_run`, `lirci_compat_resume`) requires `--allow-execution` plus explicit `--allowed-repo`/`--default-repo` and `--allowed-root` allowlists.
+   - FD-anchored `O_DIRECTORY | O_NOFOLLOW` path checks refuse traversal (`..`), symlinks, and paths inside `--lima-home`. Best-effort regex scrubbing masks common token and PEM patterns across all MCP responses and errors.
+   - Attestation mutation (`attest run/resume/verify`) and status publishing (`publish-check`) are intentionally excluded from MCP.
 
-2. Selective Diagnostic Review (`--job`):
+2. Guided VM Onboarding & Dedicated Lima Isolation (`lirci vm init`, `lirci vm status`):
+   - Plain-mode ARM64 Ubuntu 24.04 VM managed by Lima 2.3+ (`networkOpts.hostLoopback: false`, no project or home mounts, no SSH agent forwarding, no host Docker socket).
+   - Packaged VM templates ship inside the wheel; `lirci vm init` supports pinned detached GPG verification (`--verify-gpg` + `--gpg-fingerprint` + optional isolated `--gpg-keyring`) and refuses to overwrite existing VMs (`VM_HOME_EXISTS`).
+   - Persistent Rosetta profile mounts Apple's read-only runtime via `/etc/fstab` and persists `/etc/binfmt.d/rosetta.conf` across VM reboots; `lirci doctor --json` reports `amd64_binfmt` (`"rosetta"` or `"qemu"`) while preserving `backend_sha256` compatibility with unchanged v0.6.0 VMs.
+
+3. Selective Diagnostic Review (`--job`):
    - Repeatable `--job JOB` flag on `lirci compat plan`, `run`, `inspect`, and `resume`.
    - Validates the full workflow first, expands all matrix cases of selected job groups, pulls in transitive `needs`, and hashes the subgraph into `plan_sha256`.
-   - Attestation always runs the complete policy-required graph.
 
-3. Attested Resume & Sealed Provenance (Schema 2):
-   - Operator-owned SQLite ledger stores canonical JSON receipts and content-addressed job logs.
-   - Reuse requires exact commit SHA, base SHA, workflow digest, normalized plan digest, runner digest, backend fingerprint, VM recovery generation, `max_depth`, `max_job_age_seconds`, and explicit `resume.inputs` allowlist bound to `protected_paths`.
-   - Failed jobs and dependents of re-executed jobs always run fresh with new ephemeral service containers.
+4. Read-Only `attest preflight` & Attested Resume (Schema 2):
+   - `lirci attest preflight [--parent SHA256] [--offline]` returns an advisory forecast (`advisory_only: true`) of `reusable_jobs` vs `execute_jobs`, warns on `EMPTY_RESUME_INPUTS` / `PARTIAL_RESUME_INPUTS`, validates live VM generation, and opens `intents.sqlite3` read-only with `PRAGMA query_only = ON` (zero filesystem or authorization side effects).
+   - Operator-owned SQLite ledger stores canonical JSON receipts and content-addressed job logs, enforcing exact commit SHA, base SHA, workflow digest, plan digest, runner digest, backend fingerprint, VM recovery generation, `max_depth`, `max_job_age_seconds`, and explicit `resume.inputs` allowlists.
 
-4. Ephemeral Test Services & Resource Cache:
-   - Digest-pinned PostgreSQL, Redis, or MongoDB containers per matrix case in internal guest Docker networks (no published ports, no Docker socket, disposable storage removed before sealing).
-   - `lirci cache warm` preloads pinned images and Playwright toolchains from `lirci.resources.yml`.
+5. Ephemeral Test Services, Resource Cache & Provider Independence:
+   - Digest-pinned PostgreSQL, Redis, or MongoDB containers per matrix case in internal guest Docker networks; `lirci cache warm` preloads pinned images and Playwright toolchains from `lirci.resources.yml`.
+   - Local execution and offline policy verification require no Git hosting account; `lirci publish-check` optionally publishes Advisory results to GitHub Checks, GitLab.com, and Bitbucket Cloud.
 
-5. Provider Independence & Optional Advisory Publishing:
-   - Local execution and offline policy verification require no Git hosting account.
-   - `lirci publish-check` optionally publishes Advisory results to GitHub Checks (works on GitHub Free via GitHub App), GitLab.com external commit statuses, and Bitbucket Cloud build statuses.
-
-## Explicit Limitations (v0.6.0)
+## Explicit Limitations (v0.7.0)
 
 - Apple Silicon macOS only (requires Lima 2.3+). Not a Linux/Windows local runner.
-- Trusted code only (`--trusted-code` required). Jobs within a project share the dedicated VM and guest rootful Docker daemon; LIRCI is not a sandbox for untrusted public fork PRs and receipts are not independent hardware attestation.
-- Bounded GitHub Actions YAML subset: unsupported syntax is refused explicitly rather than silently skipped.
-- Required merge-gate enforcement (Enforce) remains experimental; built-in publication is Advisory.
+- Trusted code only (`--trusted-code` required; `trusted_code: true` from a model is not independent operator approval). Jobs within a project share the dedicated VM and guest rootful Docker daemon; LIRCI is not an untrusted-code sandbox and receipts are not independent hardware attestation.
+- Bounded GitHub Actions YAML subset; unsupported syntax is refused explicitly.
+- Same-identity resume (cross-commit reuse is a P1 research track). Required merge-gate enforcement (Enforce) remains experimental.
+- Upgrading from v0.6.0 changes `runner_sha256`, so start fresh runs and update `execution.runner_sha256` in attestation policies.
 
 ## Quick Install
 

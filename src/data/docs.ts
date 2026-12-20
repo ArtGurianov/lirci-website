@@ -98,28 +98,24 @@ lirci --version`,
           },
         ],
         code: {
-          label: "sh · provision dedicated VM",
+          label: "sh · guided VM onboarding (v0.7.0+)",
           language: "sh",
-          snippet: `git clone --branch "v$(lirci --version)" --depth 1 https://github.com/ArtGurianov/lirci.git lirci-demo
-cd lirci-demo
+          snippet: `# Verify Canonical's SHA256SUMS against a pinned GPG fingerprint and start the VM:
+lirci vm init \\
+  --profile rosetta \\
+  --from-ubuntu-sums /path/to/SHA256SUMS \\
+  --verify-gpg /path/to/SHA256SUMS.gpg \\
+  --gpg-fingerprint <CANONICAL_40_HEX_FINGERPRINT> \\
+  --release-dir releases/noble/release-YYYYMMDD \\
+  --start
 
-# Example values after verifying Canonical's GPG-signed SHA256SUMS:
-# export image_path="releases/noble/release-20260401/ubuntu-24.04-server-cloudimg-arm64.img"
-# export image_sha256="<64-hex-sha256-from-verified-SHA256SUMS>"
+# Inspect VM configuration, host_loopback, and amd64_binfmt (persisted across reboots):
+lirci vm status
+lirci doctor --json
 
-(
-  set -eu
-  umask 077
-  : "\${image_path:?Set the versioned ARM64 image path}"
-  : "\${image_sha256:?Set the verified SHA-256}"
-  export LIMA_HOME="$HOME/.local-ci-runner-lima"
-  test ! -e "$LIMA_HOME" && test ! -L "$LIMA_HOME"
-  mkdir -m 700 "$LIMA_HOME"
-  sed -e "s|@IMMUTABLE_IMAGE_PATH@|$image_path|" \\
-      -e "s|@IMAGE_SHA256@|$image_sha256|" \\
-      vm/lima.yaml.in > "$LIMA_HOME/local-ci-v01.yaml"
-  limactl start --name=local-ci-v01 --tty=false "$LIMA_HOME/local-ci-v01.yaml"
-)`,
+# Clone the release tag for the 5-job demo workflow:
+git clone --branch "v$(lirci --version)" --depth 1 https://github.com/ArtGurianov/lirci.git lirci-demo
+cd lirci-demo`,
         },
       },
       {
@@ -417,6 +413,11 @@ cat > "$control/candidate.json" <<JSON
 }
 JSON
 
+# 0. Advisory read-only preflight before running (zero SQLite writes)
+lirci --lima-home "$lima_home" attest preflight \\
+  --repo "$candidate_repo" --policy "$control/policy.json" \\
+  --candidate "$control/candidate.json" --state "$control/state"
+
 # 1. Initial attempt (if smoke fails, exits 1 and seals receipt_sha256)
 lirci --lima-home "$lima_home" attest run \\
   --repo "$candidate_repo" --policy "$control/policy.json" \\
@@ -424,6 +425,12 @@ lirci --lima-home "$lima_home" attest run \\
   --trusted-code --parallel 2 > "$control/first.json" || true
 
 parent_sha=$(jq -er .receipt_sha256 "$control/first.json")
+
+# 1b. Forecast exact reusable_jobs vs execute_jobs before resuming (read-only)
+lirci --lima-home "$lima_home" attest preflight \\
+  --repo "$candidate_repo" --policy "$control/policy.json" \\
+  --candidate "$control/candidate.json" --state "$control/state" \\
+  --parent "$parent_sha"
 
 # 2. Policy-verified resume from the sealed parent
 lirci --lima-home "$lima_home" attest resume \\
@@ -656,6 +663,97 @@ lirci --lima-home "$project_lima_home" cache warm --profile default`,
             en: "LIRCI never alters branch protection rules. If you need required merge-gate enforcement, wrap LIRCI inside a trusted host controller that binds exact PR state and operator policy.",
             ru: "LIRCI не меняет настройки branch protection. Если нужен обязательный merge-gate, используйте доверенный хостовый контроллер поверх LIRCI с проверкой состояния PR и политики.",
           },
+        },
+      },
+    ],
+  },
+  {
+    slug: "mcp-server",
+    order: 7,
+    category: { en: "AI Agents", ru: "AI-агенты" },
+    title: {
+      en: "MCP Server for AI Coding Agents",
+      ru: "MCP-сервер для AI-агентов",
+    },
+    description: {
+      en: "Connect Codex, Claude Code, OpenCode, or Cursor to LIRCI over stdio JSON-RPC 2.0 with fail-closed operator allowlists, secret scrubbing, and opt-in diagnostic resume.",
+      ru: "Подключайте Codex, Claude Code, OpenCode или Cursor к LIRCI по stdio JSON-RPC 2.0 с операторскими allowlist, маскировкой секретов и опциональным диагностическим resume.",
+    },
+    sections: [
+      {
+        id: "mcp-trust-boundary",
+        heading: {
+          en: "Operator-controlled trust boundary",
+          ru: "Граница доверия под контролем оператора",
+        },
+        paragraphs: {
+          en: [
+            "lirci mcp ships as a zero-dependency stdlib JSON-RPC 2.0 server supporting both NDJSON and byte-exact Content-Length framing (MCP 2024-11-05, 2025-03-26, and 2025-06-18). By default it runs read-only and fails closed unless scoped by operator --allowed-repo/--default-repo and --allowed-root flags.",
+            "Attestation mutation (attest run/resume/verify) and status publishing (publish-check) are intentionally excluded from MCP so coding agents can diagnose failures and resume diagnostic runs without gaining merge-gate authority.",
+          ],
+          ru: [
+            "lirci mcp работает как stdlib JSON-RPC 2.0 сервер без сторонних зависимостей с поддержкой NDJSON и байтового Content-Length framing (MCP 2024-11-05, 2025-03-26 и 2025-06-18). По умолчанию сервер работает в режиме read-only и закрыт (fail-closed) без операторских флагов --allowed-repo/--default-repo и --allowed-root.",
+            "Мутация аттестации (attest run/resume/verify) и публикация статусов (publish-check) намеренно не выставлены в MCP: AI-агент может диагностировать сбои и возобновлять диагностические прогоны, но не выдаёт решения о допуске к merge.",
+          ],
+        },
+        bullets: {
+          en: [
+            "Default read-only tools: lirci_doctor, lirci_config_show, lirci_compat_plan, lirci_compat_inspect, lirci_job_log, and advisory lirci_attest_preflight.",
+            "Opt-in diagnostic execution tools: lirci_compat_run and lirci_compat_resume require starting the server with --allow-execution plus explicit --allowed-repo and --allowed-root.",
+            "Path validation uses FD-anchored O_DIRECTORY | O_NOFOLLOW traversal and refuses path traversal (..), symlinks, and paths inside --lima-home.",
+            "Best-effort regex scrubbing masks common token and PEM private-key patterns across all MCP responses and errors (defense-in-depth; never echo production secrets in CI logs).",
+          ],
+          ru: [
+            "Read-only инструменты по умолчанию: lirci_doctor, lirci_config_show, lirci_compat_plan, lirci_compat_inspect, lirci_job_log и advisory lirci_attest_preflight.",
+            "Опциональное исполнение: lirci_compat_run и lirci_compat_resume требуют запуска сервера с --allow-execution плюс явными --allowed-repo и --allowed-root.",
+            "Проверка путей выполняется через FD-anchored O_DIRECTORY | O_NOFOLLOW и отклоняет path traversal (..), симлинки и пути внутри --lima-home.",
+            "Best-effort маскировка скрывает типичные токены и PEM-ключи во всех ответах и ошибках MCP (defense-in-depth; не печатайте продовые секреты в логах CI).",
+          ],
+        },
+        callout: {
+          tone: "amber",
+          title: {
+            en: "trusted_code=true from a model is not independent operator approval",
+            ru: "trusted_code=true от модели — не независимое подтверждение оператора",
+          },
+          body: {
+            en: "Real access control rests on operator server flags (--allow-execution, --allowed-repo, --allowed-root, --execution-timeout). MCP tool annotations are informational client hints only.",
+            ru: "Реальный контроль доступа задаётся операторскими флагами сервера (--allow-execution, --allowed-repo, --allowed-root, --execution-timeout). Аннотации MCP носят только информационный характер.",
+          },
+        },
+      },
+      {
+        id: "mcp-client-config",
+        heading: {
+          en: "Client configuration (Claude Code, OpenCode, Codex, Cursor)",
+          ru: "Конфигурация клиента (Claude Code, OpenCode, Codex, Cursor)",
+        },
+        paragraphs: {
+          en: [
+            "Keep --lima-home separate from --allowed-root. Start in read-only mode, or add --allow-execution for trusted local repositories where you want your coding agent to run selective --job workflows and resume failed runs.",
+          ],
+          ru: [
+            "Держите --lima-home отдельно от --allowed-root. Начните с режима read-only или добавьте --allow-execution для доверенных локальных репозиториев, где агент может запускать выборочные --job прогоны и выполнять resume.",
+          ],
+        },
+        code: {
+          label: "json · MCP server config (diagnostic execution enabled)",
+          language: "json",
+          snippet: `{
+  "mcpServers": {
+    "lirci": {
+      "command": "/opt/homebrew/bin/lirci",
+      "args": [
+        "--lima-home", "/Users/you/.config/my-project-ci/lima",
+        "mcp",
+        "--allow-execution",
+        "--default-repo", "/Users/you/Projects/my-project",
+        "--allowed-root", "/Users/you/.config/my-project-ci/receipts",
+        "--execution-timeout", "1800"
+      ]
+    }
+  }
+}`,
         },
       },
     ],

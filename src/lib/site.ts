@@ -6,7 +6,7 @@ export const GITHUB_OWNER = "ArtGurianov";
 export const GITHUB_REPO = "lirci";
 export const GITHUB_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
 export const HOMEBREW_TAP = "artgurianov/tap";
-export const LIRCI_VERSION = "0.6.0";
+export const LIRCI_VERSION = "0.7.0";
 export const LICENSE_NAME = "Apache-2.0";
 
 export const HOMEBREW_INSTALL_SNIPPET = [

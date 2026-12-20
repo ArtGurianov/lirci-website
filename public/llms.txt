@@ -1,30 +1,32 @@
-# LIRCI — Local CI with Verifiable Job Reuse
+# LIRCI — Agent-Native Local CI with Verifiable Job Reuse
 
-> AI writes faster. CI should keep up. Local-first, provider-independent CI runner for Apple Silicon macOS with a managed per-project Lima Linux VM, content-addressed SHA-256 receipts, and policy-verified Attested Resume.
+> AI writes faster. CI should keep up. Agent-native local CI for Apple Silicon macOS with a managed per-project Lima Linux VM, stdlib MCP server for AI coding agents, guided VM onboarding, read-only attest preflight, and policy-verified Attested Resume.
 
 - Official Website: https://lirci.artgurianov.com/en
 - Russian Website: https://lirci.artgurianov.com/ru
 - GitHub Repository: https://github.com/ArtGurianov/lirci
 - Homebrew Tap: https://github.com/ArtGurianov/homebrew-tap
-- Latest Version: v0.6.0
+- Latest Version: v0.7.0
 - License: Apache-2.0
 
 ## Positioning
 
-LIRCI sits at the intersection of three capabilities:
-1. Local CI runner (managed per-project Lima Linux VM on Apple Silicon + optional read-only Rosetta AMD64)
-2. Resumable execution engine (selective --job Review and job-level resume)
-3. CI evidence and verification system (offline policy-verified Attested Resume with sealed SQLite provenance)
+Four complementary capabilities in one Apache-2.0 engine:
+1. Local-first execution (managed per-project Lima Linux VM on Apple Silicon + persistent read-only Rosetta AMD64 binfmt)
+2. Native MCP integration (fail-closed stdlib JSON-RPC 2.0 server `lirci mcp` for Codex, Claude Code, OpenCode, and Cursor)
+3. Policy-verified resume (Attested Resume schema 2 with SQLite provenance ledger + read-only `lirci attest preflight`)
+4. Provider independence (no Git hosting account required; optional Advisory publishing to GitHub, GitLab.com, and Bitbucket Cloud)
 
 ## Key Pages
 
 - [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, Traditional Caching vs. Attested Resume diagram, interactive 25-job ledger, measured reuse scenarios, roadmap, and FAQ.
 - [Overview (RU)](https://lirci.artgurianov.com/ru): Russian version of the presentation page.
 - [Capability Comparison (EN)](https://lirci.artgurianov.com/en/compare): 8-axis built-in capability matrix (LIRCI vs nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger) plus full 2026 landscape & pricing.
-- [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.6.0.
-- [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation (with brew trust), GnuPG Ubuntu image verification, Lima VM & Rosetta setup, and controlled fault/resume walkthrough.
+- [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.7.0.
+- [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation (with brew trust), guided `lirci vm init --verify-gpg --gpg-fingerprint`, persistent Rosetta setup, and controlled fault/resume walkthrough.
+- [MCP Server for AI Agents](https://lirci.artgurianov.com/en/docs/mcp-server): Stdlib MCP server (`lirci mcp`), fail-closed operator allowlists, secret scrubbing, and client configuration.
 - [Workflows & --job Review](https://lirci.artgurianov.com/en/docs/workflows): Supported GitHub Actions YAML subset, lirci.yml manifests, and repeatable --job selective Review.
-- [Attested Resume](https://lirci.artgurianov.com/en/docs/attested-resume): Schema 2 offline policies, resume.inputs allowlists, SQLite provenance ledger, and VM recovery-generation binding.
+- [Attested Resume](https://lirci.artgurianov.com/en/docs/attested-resume): Read-only `lirci attest preflight`, Schema 2 offline policies, resume.inputs allowlists, SQLite provenance ledger, and VM recovery-generation binding.
 - [Test Services & Resource Cache](https://lirci.artgurianov.com/en/docs/services-and-cache): Ephemeral PostgreSQL/Redis job networks and lirci.resources.yml warming.
 - [Trust Model & Limits](https://lirci.artgurianov.com/en/docs/trust-and-limits): Explicit security boundaries (Apple Silicon only, trusted code only, not an untrusted-code sandbox, experimental Enforce).
 - [Advisory Publishing](https://lirci.artgurianov.com/en/docs/publishing): GitHub Checks (works on GitHub Free), GitLab.com, and Bitbucket Cloud.
