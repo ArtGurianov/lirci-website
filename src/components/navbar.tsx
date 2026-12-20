@@ -4,13 +4,14 @@ import * as React from "react";
 import { Menu, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { LIRCI_VERSION } from "@/lib/site";
 import { LirciMark } from "./logo";
 import { GitHubStars } from "./github-stars";
 import { Badge } from "./ui/badge";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
-  initialStars: number;
+  initialStars: number | null;
 }
 
 export function Navbar({ initialStars }: NavbarProps) {
@@ -36,6 +37,11 @@ export function Navbar({ initialStars }: NavbarProps) {
       label: t("docs"),
       match: (p: string) => p.startsWith("/docs"),
     },
+    {
+      href: "/changelog",
+      label: t("changelog"),
+      match: (p: string) => p.startsWith("/changelog"),
+    },
   ];
 
   const otherLocale = locale === "en" ? "ru" : "en";
@@ -53,9 +59,9 @@ export function Navbar({ initialStars }: NavbarProps) {
               LIRCI
             </span>
           </Link>
-          <Badge variant="outline" className="hidden sm:inline-flex">
-            {t("version")}
-          </Badge>
+          <Link href="/changelog" className="hidden sm:inline-flex">
+            <Badge variant="outline">v{LIRCI_VERSION}</Badge>
+          </Link>
         </div>
 
         <nav

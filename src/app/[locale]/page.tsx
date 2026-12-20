@@ -2,12 +2,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import {
   ArrowRight,
   Cpu,
-  Shield,
+  RotateCcw,
   FileCheck2,
   GitBranch,
-  BookOpen,
   Scale,
   CheckCircle2,
+  Compass,
 } from "lucide-react";
 import type { AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
@@ -31,7 +31,12 @@ import {
 } from "@/components/motion-primitives";
 import { fetchGitHubStats } from "@/lib/github";
 import { FAQ_ITEMS } from "@/data/faq";
-import { GITHUB_URL, LIRCI_VERSION, SITE_URL } from "@/lib/site";
+import {
+  GITHUB_URL,
+  HOMEBREW_INSTALL_SNIPPET,
+  LIRCI_VERSION,
+  SITE_URL,
+} from "@/lib/site";
 
 export default async function HomePage({
   params,
@@ -42,12 +47,13 @@ export default async function HomePage({
   setRequestLocale(locale);
   const typedLocale = locale as AppLocale;
 
-  const [hero, thesis, sim, proof, features, cmp, faq, cta, stats] =
+  const [hero, thesis, sim, proof, story, features, cmp, faq, cta, stats] =
     await Promise.all([
       getTranslations({ locale, namespace: "hero" }),
       getTranslations({ locale, namespace: "thesis" }),
       getTranslations({ locale, namespace: "simulator" }),
       getTranslations({ locale, namespace: "proof" }),
+      getTranslations({ locale, namespace: "story" }),
       getTranslations({ locale, namespace: "features" }),
       getTranslations({ locale, namespace: "comparison" }),
       getTranslations({ locale, namespace: "faq" }),
@@ -61,8 +67,8 @@ export default async function HomePage({
     body: string;
   }>;
 
-  const installCommand =
-    "brew tap artgurianov/tap && brew install artgurianov/tap/lirci";
+  const roadmapShipped = story.raw("shipped") as string[];
+  const roadmapNext = story.raw("next") as string[];
 
   const softwareJsonLd = {
     "@context": "https://schema.org",
@@ -104,7 +110,7 @@ export default async function HomePage({
 
   const thesisCards = [
     { icon: Cpu, title: thesis("card1Title"), body: thesis("card1Body") },
-    { icon: Shield, title: thesis("card2Title"), body: thesis("card2Body") },
+    { icon: RotateCcw, title: thesis("card2Title"), body: thesis("card2Body") },
     { icon: FileCheck2, title: thesis("card3Title"), body: thesis("card3Body") },
     { icon: GitBranch, title: thesis("card4Title"), body: thesis("card4Body") },
   ];
@@ -141,7 +147,7 @@ export default async function HomePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      {/* HERO */}
+      {/* HERO — 100% visible in static SSR HTML */}
       <section className="relative overflow-hidden border-b border-border bg-instrument-grid">
         <div
           aria-hidden="true"
@@ -154,85 +160,76 @@ export default async function HomePage({
 
         <div className="relative mx-auto max-w-6xl px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-20">
           <div className="max-w-3xl">
-            <RevealSection>
-              <div className="mb-6 flex flex-wrap items-center gap-2.5">
-                <Badge variant="default" className="py-1">
-                  <span className="size-1.5 rounded-full bg-primary" />
-                  {hero("eyebrow")}
-                </Badge>
+            <div className="mb-6 flex flex-wrap items-center gap-2.5">
+              <Badge variant="default" className="py-1">
+                <span className="size-1.5 rounded-full bg-primary" />
+                {hero("eyebrow")}
+              </Badge>
+              <Link href="/changelog">
                 <Badge variant="emerald" className="py-1">
                   v{LIRCI_VERSION}
                 </Badge>
-              </div>
-            </RevealSection>
+              </Link>
+            </div>
 
-            <RevealSection delay={0.05}>
-              <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[68px]">
-                {hero("headlineLine1")}
-                <br />
-                <span className="text-primary">{hero("headlineLine2")}</span>
-              </h1>
-            </RevealSection>
+            <h1 className="font-display text-4xl font-bold leading-[1.03] tracking-[-0.035em] text-foreground sm:text-6xl lg:text-[68px]">
+              {hero("headlineLine1")}
+              <br />
+              <span className="text-primary">{hero("headlineLine2")}</span>
+            </h1>
 
-            <RevealSection delay={0.1}>
-              <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {hero("subhead")}
-              </p>
-            </RevealSection>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              {hero("subhead")}
+            </p>
 
-            <RevealSection delay={0.15}>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <GitHubStars
-                  initialStars={stats.stars}
-                  label={hero("ctaGithub")}
-                  variant="prominent"
-                />
-                <Button asChild variant="secondary" size="lg">
-                  <Link href="/docs/getting-started">
-                    <BookOpen className="size-4" />
-                    {hero("ctaDocs")}
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" size="lg">
-                  <Link href="/compare">
-                    <Scale className="size-4" />
-                    {hero("ctaCompare")}
-                  </Link>
-                </Button>
-              </div>
-            </RevealSection>
+            {/* Primary CTA: Get Started · Secondary CTA: Star on GitHub */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg">
+                <Link href="/docs/getting-started">
+                  {hero("ctaStart")}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <GitHubStars
+                initialStars={stats.stars}
+                label={hero("ctaGithub")}
+                variant="secondary"
+              />
+              <Button asChild variant="outline" size="lg">
+                <Link href="/compare">
+                  <Scale className="size-4" />
+                  {hero("ctaCompare")}
+                </Link>
+              </Button>
+            </div>
 
-            <RevealSection delay={0.2}>
-              <div className="mt-8 max-w-2xl">
-                <CopyCommand
-                  label={hero("installLabel")}
-                  command={installCommand}
-                  copyLabel={hero("copy")}
-                  copiedLabel={hero("copied")}
-                />
-              </div>
-            </RevealSection>
+            <div className="mt-8 max-w-2xl">
+              <CopyCommand
+                label={hero("installLabel")}
+                command={HOMEBREW_INSTALL_SNIPPET}
+                copyLabel={hero("copy")}
+                copiedLabel={hero("copied")}
+              />
+            </div>
           </div>
 
           {/* Hardware Spec Ribbon */}
-          <RevealSection delay={0.25}>
-            <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-4">
-              {[
-                hero("specPlatform"),
-                hero("specCost"),
-                hero("specLicense"),
-                hero("specStatus"),
-              ].map((spec) => (
-                <div
-                  key={spec}
-                  className="flex items-center gap-2 bg-[#0B0C0E] px-4 py-3 font-mono text-[11.5px] text-foreground/90"
-                >
-                  <CheckCircle2 className="size-3.5 shrink-0 text-signal-emerald" />
-                  <span>{spec}</span>
-                </div>
-              ))}
-            </div>
-          </RevealSection>
+          <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-4">
+            {[
+              hero("specPlatform"),
+              hero("specCost"),
+              hero("specLicense"),
+              hero("specTrust"),
+            ].map((spec) => (
+              <div
+                key={spec}
+                className="flex items-center gap-2 bg-[#0B0C0E] px-4 py-3 font-mono text-[11.5px] text-foreground/90"
+              >
+                <CheckCircle2 className="size-3.5 shrink-0 text-signal-emerald" />
+                <span>{spec}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -292,9 +289,9 @@ export default async function HomePage({
             </p>
           </RevealSection>
 
-          <RevealSection delay={0.1} className="mt-10">
+          <div className="mt-10">
             <DagSimulator />
-          </RevealSection>
+          </div>
         </div>
       </section>
 
@@ -344,7 +341,7 @@ export default async function HomePage({
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <RevealSection className="max-w-3xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
-              {features("eyebrow")}
+              {features("eyebrow")} · v{LIRCI_VERSION}
             </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.025em] text-foreground sm:text-4xl">
               {features("title")}
@@ -371,10 +368,13 @@ export default async function HomePage({
         </div>
       </section>
 
-      {/* COMPETITOR COMPARISON */}
-      <section id="compare" className="scroll-mt-16 border-b border-border py-20 sm:py-24">
+      {/* FEATURE COMPARISON */}
+      <section
+        id="compare"
+        className="scroll-mt-16 border-b border-border py-20 sm:py-24"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <RevealSection className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
                 {cmp("eyebrow")}
@@ -386,79 +386,144 @@ export default async function HomePage({
                 {cmp("subtitle")}
               </p>
             </div>
-            <Button asChild variant="outline" size="sm" className="w-fit shrink-0">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="w-fit shrink-0"
+            >
               <Link href="/compare">
                 {cmp("fullMatrixCta")}
                 <ArrowRight className="size-3.5" />
               </Link>
             </Button>
-          </RevealSection>
+          </div>
 
-          <RevealSection delay={0.1} className="mt-10">
+          <div className="mt-10">
             <CompetitorTable showLimits />
-          </RevealSection>
+          </div>
+        </div>
+      </section>
+
+      {/* WHY I BUILT LIRCI + ENGINEERING ROADMAP */}
+      <section className="border-b border-border bg-[#060708] py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="grid gap-10 lg:grid-cols-2">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
+                {story("eyebrow")}
+              </p>
+              <h2 className="mt-3 font-display text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-3xl">
+                {story("title")}
+              </h2>
+              <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-[15px]">
+                {story("p1")}
+              </p>
+              <p className="mt-4 text-sm leading-7 text-muted-foreground sm:text-[15px]">
+                {story("p2")}
+              </p>
+            </div>
+
+            <div className="rounded-lg border border-border bg-card p-6">
+              <div className="flex items-center justify-between border-b border-border pb-4">
+                <div>
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-primary">
+                    {story("roadmapEyebrow")}
+                  </p>
+                  <h3 className="mt-1 font-display text-lg font-semibold text-foreground">
+                    {story("roadmapTitle")}
+                  </h3>
+                </div>
+                <Compass className="size-5 text-primary" />
+              </div>
+
+              <div className="mt-5 grid gap-6 sm:grid-cols-2">
+                <div>
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-signal-emerald">
+                    {story("shippedLabel")} · v{LIRCI_VERSION}
+                  </p>
+                  <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-muted-foreground">
+                    {roadmapShipped.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-signal-emerald" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-primary">
+                    {story("nextLabel")}
+                  </p>
+                  <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-muted-foreground">
+                    {roadmapNext.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* FAQ (AEO-READY) */}
-      <section className="border-b border-border bg-[#060708] py-20 sm:py-24">
+      <section className="border-b border-border py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <RevealSection>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
-              {faq("eyebrow")}
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.025em] text-foreground sm:text-4xl">
-              {faq("title")}
-            </h2>
-            <p className="mt-3 text-base text-muted-foreground">
-              {faq("subtitle")}
-            </p>
-          </RevealSection>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-primary">
+            {faq("eyebrow")}
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.025em] text-foreground sm:text-4xl">
+            {faq("title")}
+          </h2>
+          <p className="mt-3 text-base text-muted-foreground">
+            {faq("subtitle")}
+          </p>
 
-          <RevealSection delay={0.08} className="mt-8">
-            <div className="rounded-lg border border-border bg-card px-5 sm:px-6">
-              <Accordion type="single" collapsible defaultValue="what-is-lirci">
-                {FAQ_ITEMS.map((item) => (
-                  <AccordionItem key={item.id} value={item.id}>
-                    <AccordionTrigger>{item.q[typedLocale]}</AccordionTrigger>
-                    <AccordionContent>{item.a[typedLocale]}</AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
-            </div>
-          </RevealSection>
+          <div className="mt-8 rounded-lg border border-border bg-card px-5 sm:px-6">
+            <Accordion type="single" collapsible defaultValue="what-is-lirci">
+              {FAQ_ITEMS.map((item) => (
+                <AccordionItem key={item.id} value={item.id}>
+                  <AccordionTrigger>{item.q[typedLocale]}</AccordionTrigger>
+                  <AccordionContent>{item.a[typedLocale]}</AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
         </div>
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative overflow-hidden py-20 sm:py-24">
+      <section className="relative overflow-hidden bg-[#060708] py-20 sm:py-24">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_100%,rgba(245,165,36,0.08),transparent_70%)]"
         />
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
-          <RevealSection>
-            <Badge variant="default">{cta("eyebrow")}</Badge>
-            <h2 className="mt-5 font-display text-3xl font-bold tracking-[-0.025em] text-foreground sm:text-4xl">
-              {cta("title")}
-            </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
-              {cta("subtitle")}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <GitHubStars
-                initialStars={stats.stars}
-                label={cta("buttonStar")}
-                variant="prominent"
-              />
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/docs/getting-started">
-                  {cta("buttonDocs")}
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-            </div>
-          </RevealSection>
+          <Badge variant="default">{cta("eyebrow")}</Badge>
+          <h2 className="mt-5 font-display text-3xl font-bold tracking-[-0.025em] text-foreground sm:text-4xl">
+            {cta("title")}
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            {cta("subtitle")}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Button asChild size="lg">
+              <Link href="/docs/getting-started">
+                {cta("buttonDocs")}
+                <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+            <GitHubStars
+              initialStars={stats.stars}
+              label={cta("buttonStar")}
+              variant="secondary"
+            />
+          </div>
         </div>
       </section>
     </>

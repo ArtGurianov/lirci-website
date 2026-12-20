@@ -1,11 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { motion } from "motion/react";
+import { motion, MotionConfig } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+export function MotionProvider({ children }: { children: React.ReactNode }) {
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+}
+
+/**
+ * Progressive-enhancement reveal wrapper:
+ * Renders fully visible (opacity: 1) in static SSR HTML and when JS is disabled,
+ * and applies subtle GPU-composited motion only on interactive client mount/scroll.
+ */
 export function RevealSection({
   children,
   className,
@@ -17,10 +26,10 @@ export function RevealSection({
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={false}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.52, delay, ease: EASE }}
+      transition={{ duration: 0.45, delay, ease: EASE }}
       className={className}
     >
       {children}
@@ -36,20 +45,7 @@ export function StaggerGrid({
   className?: string;
 }) {
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: 0.06,
-          },
-        },
-      }}
-      className={className}
-    >
+    <motion.div initial={false} className={className}>
       {children}
     </motion.div>
   );
@@ -64,14 +60,9 @@ export function StaggerItem({
 }) {
   return (
     <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 14 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: { duration: 0.45, ease: EASE },
-        },
-      }}
+      initial={false}
+      whileHover={{ y: -2 }}
+      transition={{ duration: 0.2, ease: EASE }}
       className={className}
     >
       {children}

@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { CompetitorTable } from "@/components/competitor-table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { buildAlternates, SITE_URL } from "@/lib/site";
+import { buildPageMetadata, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -17,11 +17,12 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale;
   const t = await getTranslations({ locale, namespace: "meta" });
 
-  return {
+  return buildPageMetadata({
+    locale: typedLocale,
+    path: "/compare",
     title: t("compareTitle"),
     description: t("compareDescription"),
-    alternates: buildAlternates(typedLocale, "/compare"),
-  };
+  });
 }
 
 export default async function ComparePage({
@@ -39,15 +40,15 @@ export default async function ComparePage({
   const chooseLirci = isRu
     ? [
         "Вы работаете на Apple Silicon Mac над приватными репозиториями с большим числом тестов (особенно с AI-агентами).",
-        "Нужна строгая локальная изоляция в отдельной Linux VM без хост-маунтов и без доступа к loopback macOS.",
-        "Важны проверяемые SHA-256 квитанции и policy-verified переиспользование успешных PostgreSQL/Redis-шардов на точном SHA.",
+        "Нужна выделенная Linux VM на проект (без монтирования проекта/хоста, с hostLoopback: false) и эфемерные PostgreSQL/Redis-сервисы.",
+        "Важны content-addressed SHA-256 квитанции и policy-verified переиспользование успешных шардов на точном SHA.",
         "Хочется $0 облачных минут и независимость от GitHub, GitLab или Bitbucket.",
       ]
     : [
         "You develop on Apple Silicon macOS across private repositories with heavy test suites (especially AI-assisted workflows).",
-        "You want real Linux VM isolation (no host mounts, hostLoopback: false) with ephemeral PostgreSQL/Redis and Rosetta AMD64 builds.",
-        "You want SHA-256 local receipts and policy-verified attested resume of unchanged shards on the exact commit.",
-        "You want $0 cloud CI minutes and independence from GitHub, GitLab, or Bitbucket.",
+        "You want a dedicated Linux VM per project (no project/home mounts, hostLoopback: false) with ephemeral PostgreSQL/Redis and Rosetta AMD64 builds.",
+        "You want content-addressed SHA-256 receipts and policy-verified attested resume of unchanged shards on the exact commit.",
+        "You want $0 cloud CI minutes and local execution independent of GitHub, GitLab, or Bitbucket.",
       ];
 
   const chooseOther = isRu
@@ -104,7 +105,6 @@ export default async function ComparePage({
           <CompetitorTable showLimits />
         </div>
 
-        {/* Decision Framework */}
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           <div className="rounded-lg border border-signal-emerald/30 bg-card p-6">
             <h2 className="font-display text-lg font-semibold text-foreground">

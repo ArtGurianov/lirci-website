@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/compare",
+    "/changelog",
     "/docs",
     ...DOC_PAGES.map((page) => `/docs/${page.slug}`),
   ];

@@ -45,14 +45,12 @@ export async function Footer() {
                 </Link>
               </li>
               <li>
-                <a
-                  href={`${GITHUB_URL}/releases/tag/v${LIRCI_VERSION}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/changelog"
                   className="hover:text-foreground transition-colors"
                 >
-                  Release v{LIRCI_VERSION}
-                </a>
+                  {nav("changelog")}
+                </Link>
               </li>
             </ul>
           </div>
@@ -75,7 +73,7 @@ export async function Footer() {
                   href="/docs/workflows"
                   className="hover:text-foreground transition-colors"
                 >
-                  Workflows & --job
+                  Workflows &amp; --job
                 </Link>
               </li>
               <li>

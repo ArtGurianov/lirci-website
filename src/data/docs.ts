@@ -5,6 +5,7 @@ export interface DocSection {
   heading: Record<AppLocale, string>;
   paragraphs?: Record<AppLocale, string[]>;
   bullets?: Record<AppLocale, string[]>;
+  links?: { label: Record<AppLocale, string>; href: string }[];
   code?: {
     label?: string;
     language: string;
@@ -36,19 +37,22 @@ export const DOC_PAGES: DocPage[] = [
       ru: "Быстрый старт на Apple Silicon",
     },
     description: {
-      en: "Install LIRCI v0.6.0 with Homebrew, verify and pin an Ubuntu 24.04 ARM64 cloud image in a dedicated Lima VM, and run your first resumable workflow.",
-      ru: "Установите LIRCI v0.6.0 через Homebrew, закрепите проверенный образ Ubuntu 24.04 ARM64 в выделенной Lima VM и запустите первый возобновляемый workflow.",
+      en: "Four concrete steps: install LIRCI, provision a pinned Ubuntu 24.04 Lima VM, run and inspect your first 5-job workflow, and recover from a controlled failure with resume.",
+      ru: "Четыре конкретных шага: установка LIRCI, создание Lima VM с проверенным образом Ubuntu 24.04, первый прогон с inspect и управляемое восстановление через resume.",
     },
     sections: [
       {
         id: "install",
-        heading: { en: "Install with Homebrew", ru: "Установка через Homebrew" },
+        heading: {
+          en: "1. Install LIRCI and prerequisites",
+          ru: "1. Установка LIRCI и зависимостей",
+        },
         paragraphs: {
           en: [
-            "Run these commands from a native arm64 shell on Apple Silicon macOS. Homebrew installs Git, Lima, and the pinned LIRCI CLI automatically.",
+            "Run these commands from a native arm64 shell on Apple Silicon macOS. Homebrew installs Git and Lima 2.3+ alongside LIRCI. You also need GnuPG (brew install gnupg) to verify the signed Ubuntu cloud image manifest.",
           ],
           ru: [
-            "Выполните команды в нативной arm64-оболочке на Apple Silicon macOS. Homebrew автоматически установит Git, Lima и закреплённый CLI LIRCI.",
+            "Выполните команды в нативной arm64-оболочке на Apple Silicon macOS. Homebrew установит Git и Lima 2.3+ вместе с LIRCI. Также потребуется GnuPG (brew install gnupg) для проверки подписи образа Ubuntu.",
           ],
         },
         code: {
@@ -57,29 +61,51 @@ export const DOC_PAGES: DocPage[] = [
           snippet: `brew tap artgurianov/tap
 brew trust --formula artgurianov/tap/lirci
 brew install artgurianov/tap/lirci
-lirci --version
-# 0.6.0`,
+brew install gnupg
+lirci --version`,
         },
       },
       {
         id: "pin-ubuntu",
         heading: {
-          en: "Verify and provision the dedicated Lima VM",
-          ru: "Проверка образа Ubuntu и создание Lima VM",
+          en: "2. Verify Ubuntu and provision the dedicated Lima VM",
+          ru: "2. Проверка Ubuntu и создание выделенной Lima VM",
         },
         paragraphs: {
           en: [
-            "LIRCI ships hardened Lima templates that disable host mounts, SSH agent forwarding, and guest access to macOS loopback (networkOpts.hostLoopback: false on Lima 2.3+). Choose a versioned Ubuntu 24.04 ARM64 cloud image under releases/noble, verify its GPG-signed SHA256SUMS, and provision a dedicated private Lima home.",
+            "Clone the matching release tag to get the demo workflow and hardened Lima templates (plain mode, no project or home-directory mounts, no SSH agent forwarding, and networkOpts.hostLoopback: false on Lima 2.3+).",
+            "Choose a versioned Ubuntu 24.04 ARM64 cloud image under releases/noble (for example releases/noble/release-YYYYMMDD/ubuntu-24.04-server-cloudimg-arm64.img), download its SHA256SUMS and SHA256SUMS.gpg from the same directory, verify the signature against Canonical's signing key, and export image_path and image_sha256 before starting the VM.",
           ],
           ru: [
-            "LIRCI поставляется с защищёнными шаблонами Lima: без хост-маунтов, без проброса SSH-агента и с блокировкой доступа гостя к loopback macOS (networkOpts.hostLoopback: false на Lima 2.3+). Выберите версионированный образ Ubuntu 24.04 ARM64 из releases/noble, проверьте GPG-подпись SHA256SUMS и разверните приватный Lima home.",
+            "Клонируйте соответствующий релизный тег, чтобы получить демо-workflow и защищённые шаблоны Lima (plain mode, без монтирования проекта и домашнего каталога, без SSH agent forwarding и с networkOpts.hostLoopback: false на Lima 2.3+).",
+            "Выберите версионированный образ Ubuntu 24.04 ARM64 в каталоге releases/noble (например, releases/noble/release-YYYYMMDD/ubuntu-24.04-server-cloudimg-arm64.img), скачайте SHA256SUMS и SHA256SUMS.gpg из того же каталога, проверьте подпись ключом Canonical и задайте переменные image_path и image_sha256 перед стартом VM.",
           ],
         },
+        links: [
+          {
+            label: {
+              en: "Canonical: Verify Ubuntu Cloud Image Checksums",
+              ru: "Canonical: проверка контрольных сумм Ubuntu Cloud Image",
+            },
+            href: "https://ubuntu.com/docs/public-images/public-images-how-to/verify-image-checksum/",
+          },
+          {
+            label: {
+              en: "Lima network configuration (hostLoopback)",
+              ru: "Документация Lima: настройка сети (hostLoopback)",
+            },
+            href: "https://lima-vm.io/docs/config/network/user/",
+          },
+        ],
         code: {
           label: "sh · provision dedicated VM",
           language: "sh",
           snippet: `git clone --branch "v$(lirci --version)" --depth 1 https://github.com/ArtGurianov/lirci.git lirci-demo
 cd lirci-demo
+
+# Example values after verifying Canonical's GPG-signed SHA256SUMS:
+# export image_path="releases/noble/release-20260401/ubuntu-24.04-server-cloudimg-arm64.img"
+# export image_sha256="<64-hex-sha256-from-verified-SHA256SUMS>"
 
 (
   set -eu
@@ -87,6 +113,7 @@ cd lirci-demo
   : "\${image_path:?Set the versioned ARM64 image path}"
   : "\${image_sha256:?Set the verified SHA-256}"
   export LIMA_HOME="$HOME/.local-ci-runner-lima"
+  test ! -e "$LIMA_HOME" && test ! -L "$LIMA_HOME"
   mkdir -m 700 "$LIMA_HOME"
   sed -e "s|@IMMUTABLE_IMAGE_PATH@|$image_path|" \\
       -e "s|@IMAGE_SHA256@|$image_sha256|" \\
@@ -96,50 +123,97 @@ cd lirci-demo
         },
       },
       {
-        id: "rosetta",
-        heading: {
-          en: "Enable Rosetta for Linux AMD64 Docker builds",
-          ru: "Профиль Rosetta для сборок Linux AMD64",
-        },
-        paragraphs: {
-          en: [
-            "To build and test linux/amd64 container images on Apple Silicon, use vm/lima-rosetta.yaml.in in the same provisioning step. It mounts Apple's read-only Rosetta translator at /mnt/lima-rosetta via virtiofs, registers the AMD64 binfmt interpreter, and records the translator SHA-256 inside the backend_sha256 fingerprint.",
-          ],
-          ru: [
-            "Для сборки и проверки linux/amd64-образов на Apple Silicon используйте vm/lima-rosetta.yaml.in. Шаблон монтирует read-only транслятор Apple Rosetta в /mnt/lima-rosetta через virtiofs, регистрирует AMD64 binfmt и включает SHA-256 транслятора в отпечаток backend_sha256.",
-          ],
-        },
-      },
-      {
         id: "first-run",
         heading: {
-          en: "Run, inspect, and resume a workflow",
-          ru: "Запуск, инспекция и resume",
+          en: "3. Run and inspect your first 5-job workflow",
+          ru: "3. Запуск и инспекция первого workflow из 5 jobs",
         },
         paragraphs: {
           en: [
-            "Run doctor first to validate mounts, hostLoopback: false, and the runtime fingerprint. Every attempt writes to a fresh mode-0700 receipt directory. Exit code 0 means pass, 1 means workload failure or partial receipt, and 2 means refusal or infrastructure failure.",
+            "Verify the VM with lirci doctor first, then plan, run, and inspect the 5-job demo workflow (which exercises PostgreSQL and AMD64 container jobs). Every run writes to a fresh mode-0700 directory. Exit 0 means pass, 1 means workload failure or partial receipt, and 2 means policy refusal or infrastructure error.",
           ],
           ru: [
-            "Сначала выполните doctor для проверки монтирований, hostLoopback: false и отпечатка runtime. Каждая попытка пишет в новый приватный каталог (mode 0700). Код 0 — успех, 1 — отказ тестов или частичная квитанция, 2 — отказ политики или инфраструктурная ошибка.",
+            "Сначала проверьте VM через lirci doctor, затем выполните plan, run и inspect для 5-job демо-workflow (с PostgreSQL и AMD64-контейнерами). Каждый запуск пишет в новый приватный каталог (mode 0700). Код 0 — успех, 1 — отказ тестов или частичная квитанция, 2 — отказ политики или инфраструктурная ошибка.",
           ],
         },
         code: {
-          label: "sh · run + inspect + resume",
+          label: "sh · plan, run, and inspect",
           language: "sh",
-          snippet: `lirci doctor --json
-sha=$(git rev-parse HEAD)
-lirci plan --repo . --sha "$sha" --workflow demo/workflow.yml
+          snippet: `(
+  set -eu
+  lirci doctor --json
+  sha=$(git rev-parse HEAD)
+  lirci plan --repo . --sha "$sha" --workflow demo/workflow.yml
 
-mkdir -p -m 700 .local-ci
-receipt_root=$(mktemp -d .local-ci/demo.XXXXXX)
+  mkdir -p -m 700 .local-ci
+  receipt_root=$(mktemp -d .local-ci/demo.XXXXXX)
 
-lirci run --repo . --sha "$sha" --workflow demo/workflow.yml \\
-  --out "$receipt_root/run" --trusted-code --parallel 2
+  lirci run --repo . --sha "$sha" --workflow demo/workflow.yml \\
+    --out "$receipt_root/run" --trusted-code --parallel 2
 
-# After fixing a flaky/transient failure on the same commit:
-lirci resume --repo . --sha "$sha" --workflow demo/workflow.yml \\
-  --receipt "$receipt_root/run" --out "$receipt_root/resumed" --trusted-code --parallel 2`,
+  lirci inspect --repo . --sha "$sha" --workflow demo/workflow.yml \\
+    --receipt "$receipt_root/run"
+  printf 'Receipt directory: %s\\n' "$receipt_root/run"
+)`,
+        },
+      },
+      {
+        id: "controlled-resume",
+        heading: {
+          en: "4. Recover from a controlled failure with resume",
+          ru: "4. Управляемый сбой и восстановление через resume",
+        },
+        paragraphs: {
+          en: [
+            "Trigger a deterministic failure in the demo's smoke job (exit code 42) while the other four jobs pass. After clearing the fault flag, run lirci resume on the exact same commit: four passing jobs are reused from the verified receipt and only smoke executes again.",
+          ],
+          ru: [
+            "Вызовите детерминированный сбой в job smoke (код 42), пока остальные четыре jobs проходят успешно. После снятия флага сбоя запустите lirci resume на том же коммите: четыре успешные jobs переиспользуются из проверенной квитанции, а заново выполнится только smoke.",
+          ],
+        },
+        code: {
+          label: "sh · deterministic fault → resume",
+          language: "sh",
+          snippet: `(
+  set -eu
+  export LIMA_HOME="$HOME/.local-ci-runner-lima"
+  sha=$(git rev-parse HEAD)
+  mkdir -p -m 700 .local-ci
+  receipt_root=$(mktemp -d .local-ci/resume.XXXXXX)
+
+  # Inject a synthetic failure in the demo smoke job (exits 42)
+  limactl shell --workdir=/tmp local-ci-v01 -- sudo -n mkdir -p /var/lib/local-ci-demo
+  limactl shell --workdir=/tmp local-ci-v01 -- sudo -n touch /var/lib/local-ci-demo/fail-on-purpose
+
+  run_exit=0
+  lirci run --repo . --sha "$sha" --workflow demo/workflow.yml \\
+    --out "$receipt_root/first" --trusted-code --parallel 2 || run_exit=$?
+
+  limactl shell --workdir=/tmp local-ci-v01 -- sudo -n rm /var/lib/local-ci-demo/fail-on-purpose
+  test "$run_exit" -eq 1
+
+  # Resume reuses 4 verified passing jobs and reruns only smoke
+  lirci resume --repo . --sha "$sha" --workflow demo/workflow.yml \\
+    --receipt "$receipt_root/first" --out "$receipt_root/resumed" --trusted-code --parallel 2
+
+  lirci inspect --repo . --sha "$sha" --workflow demo/workflow.yml \\
+    --receipt "$receipt_root/resumed" --json
+)`,
+        },
+      },
+      {
+        id: "rosetta",
+        heading: {
+          en: "Optional: Rosetta profile for Linux AMD64 builds",
+          ru: "Опционально: профиль Rosetta для сборок Linux AMD64",
+        },
+        paragraphs: {
+          en: [
+            "To build and run linux/amd64 container images on Apple Silicon, substitute vm/lima-rosetta.yaml.in in step 2. It mounts only Apple's read-only Rosetta runtime at /mnt/lima-rosetta via virtiofs, registers the AMD64 binfmt interpreter, and records the translator SHA-256 in backend_sha256.",
+          ],
+          ru: [
+            "Для сборки и запуска linux/amd64-контейнеров на Apple Silicon используйте vm/lima-rosetta.yaml.in на шаге 2. Шаблон монтирует только read-only транслятор Apple Rosetta в /mnt/lima-rosetta через virtiofs, регистрирует AMD64 binfmt и включает SHA-256 транслятора в backend_sha256.",
+          ],
         },
       },
     ],
@@ -153,8 +227,8 @@ lirci resume --repo . --sha "$sha" --workflow demo/workflow.yml \\
       ru: "Workflow, манифесты lirci.yml и выборочный --job Review",
     },
     description: {
-      en: "How LIRCI validates GitHub Actions YAML subsets, binds reviewed compat adapters with lirci.yml, and runs selective Review with --job in v0.6.0.",
-      ru: "Как LIRCI валидирует подмножество GitHub Actions YAML, связывает проверенные compat-адаптеры через lirci.yml и запускает выборочный Review с --job в v0.6.0.",
+      en: "Integrate your own repository: how LIRCI validates GitHub Actions YAML subsets, binds reviewed compat adapters with lirci.yml, and runs selective Review with --job.",
+      ru: "Интеграция своего репозитория: валидация подмножества GitHub Actions YAML, compat-адаптеры через lirci.yml и выборочный Review с --job.",
     },
     sections: [
       {
@@ -204,8 +278,8 @@ profiles:
       {
         id: "selective-job",
         heading: {
-          en: "Selective Review with --job (new in v0.6.0)",
-          ru: "Выборочный Review с --job (новое в v0.6.0)",
+          en: "Selective Review with --job",
+          ru: "Выборочный Review с --job",
         },
         paragraphs: {
           en: [
@@ -254,65 +328,121 @@ lirci --lima-home "$project_lima_home" compat run \\
       ru: "Attested Resume и запечатанный provenance",
     },
     description: {
-      en: "Reuse verified passing jobs under an explicit schema 2 offline policy backed by an operator-owned SQLite ledger and VM recovery-generation binding.",
-      ru: "Переиспользуйте проверенные успешные jobs по явной офлайн-политике schema 2 с операторским SQLite-реестром и привязкой к поколению VM.",
+      en: "End-to-end schema 2 offline policy, candidate snapshot, sealed SQLite ledger, and exact attest run → resume → verify commands.",
+      ru: "Полный пример офлайн-политики schema 2, candidate.json, SQLite-реестра и точных команд attest run → resume → verify.",
     },
     sections: [
       {
         id: "schema-2-policy",
         heading: {
-          en: "Schema 2 offline policy & input allowlist",
-          ru: "Офлайн-политика schema 2 и allowlist входов",
+          en: "Complete schema 2 policy & candidate snapshot",
+          ru: "Полная политика schema 2 и снимок candidate.json",
         },
         paragraphs: {
           en: [
-            "Attested resume extends offline policy evaluation with sealed job evidence and an explicit --parent receipt digest. Every job permitted for reuse must be listed in resume.inputs, and every listed file path must be pinned in protected_paths.",
-            "Jobs omitted from resume.inputs — such as packaging steps or steps with mutable external dependencies — always re-execute fresh, along with any downstream dependents of re-executed prerequisites.",
+            "Attested resume stores content-addressed receipts and logs in an operator-owned SQLite ledger (--state), kept strictly outside the candidate repository at mode 0700. Every job allowed for reuse must appear in resume.inputs, and every listed path must be pinned in protected_paths.",
+            "Record workflow, normalized plan, and runner digests from lirci plan, and backend_sha256 from lirci doctor --json.",
           ],
           ru: [
-            "Attested resume расширяет офлайн-аттестацию запечатанными доказательствами и явным --parent digest. Каждая job, допущенная к переиспользованию, должна быть объявлена в resume.inputs, а все перечисленные файлы — закреплены в protected_paths.",
-            "Jobs, отсутствующие в resume.inputs (например, упаковка артефактов или шаги с изменяемыми внешними зависимостями), всегда выполняются заново вместе с зависимыми от них шагами.",
+            "Attested resume хранит content-addressed квитанции и логи в операторском SQLite-реестре (--state), строго вне репозитория кандидата с правами 0700. Каждая допущенная к переиспользованию job объявляется в resume.inputs, а все перечисленные файлы закрепляются в protected_paths.",
+            "Возьмите digests workflow, plan и runner из lirci plan, а backend_sha256 — из lirci doctor --json.",
           ],
         },
         code: {
-          label: "json · schema 2 resume section",
+          label: "json · $control/policy.json (schema 2)",
           language: "json",
           snippet: `{
   "schema": 2,
-  "max_age_seconds": 7200,
+  "repository": { "provider": "github", "id": 123456789, "target_branch": "main" },
+  "workflow": {
+    "path": "demo/workflow.yml",
+    "sha256": "<workflow-sha256-from-plan>",
+    "plan_sha256": "<plan-sha256-from-plan>"
+  },
+  "execution": {
+    "runner_sha256": "<runner-sha256-from-plan>",
+    "backend_sha256": "<backend-sha256-from-doctor>"
+  },
+  "required_jobs": ["lint", "postgres", "image--core", "image--extra", "smoke"],
+  "protected_paths": {
+    "demo/smoke.sh": "<sha256>",
+    "demo/images.lock": "<sha256>",
+    "demo/Dockerfile": "<sha256>"
+  },
+  "max_age_seconds": 900,
   "resume": {
     "max_depth": 3,
-    "max_bytes": 67108864,
-    "max_job_age_seconds": 7200,
+    "max_bytes": 16777216,
+    "max_job_age_seconds": 900,
     "inputs": {
-      "commerce-tests--01": [".github/workflows/ci.yml", "scripts/ci-local/media-requirements.txt"],
-      "commerce-tests--02": [".github/workflows/ci.yml", "scripts/ci-local/media-requirements.txt"],
-      "commerce-tests--03": [".github/workflows/ci.yml", "scripts/ci-local/media-requirements.txt"],
-      "commerce-tests--04": [".github/workflows/ci.yml", "scripts/ci-local/media-requirements.txt"]
+      "lint": [],
+      "postgres": ["demo/images.lock"],
+      "image--core": ["demo/images.lock"],
+      "image--extra": ["demo/images.lock"]
     }
   }
 }`,
         },
       },
       {
-        id: "lifecycle",
+        id: "candidate-and-cli",
         heading: {
-          en: "Run → Seal → Resume → Verify lifecycle",
-          ru: "Цикл Run → Seal → Resume → Verify",
+          en: "Full Run → Resume → Verify walkthrough",
+          ru: "Полная последовательность Run → Resume → Verify",
         },
-        bullets: {
+        paragraphs: {
           en: [
-            "1. lirci attest run --trusted-code executes the full graph. A complete run with test failures exits 1 and seals a parent receipt in SQLite. An interrupted run produces no seal.",
-            "2. lirci attest resume --trusted-code --parent <receipt_sha256> verifies the entire parent chain, restores eligible passing jobs with original logs/outputs, and executes failed jobs and their dependents fresh.",
-            "3. lirci attest verify --request <request_id> issues a one-time eligible or refused decision. Replaying an already decided request is refused with RUN_INTENT_REPLAY.",
-            "4. lirci attest evidence --request <request_id> inspects the sealed chain read-only without consuming the one-time verification decision.",
+            "Save the observed commit metadata in $control/candidate.json (mode 0600), run attest run, resume from the sealed receipt_sha256 after a test failure, and issue a single one-time decision via attest verify. Use attest evidence to inspect the sealed chain read-only without consuming the one-time decision.",
           ],
           ru: [
-            "1. lirci attest run --trusted-code запускает полный граф. Завершённый прогон с отказом тестов возвращает 1 и запечатывает родительскую квитанцию в SQLite. Прерванный прогон не запечатывается.",
-            "2. lirci attest resume --trusted-code --parent <receipt_sha256> проверяет всю родительскую цепочку, восстанавливает допущенные успешные jobs с исходными логами и заново выполняет упавшие и зависимые jobs.",
-            "3. lirci attest verify --request <request_id> однократно выдаёт решение eligible или refused. Повторный verify по тому же запросу отклоняется с RUN_INTENT_REPLAY.",
-            "4. lirci attest evidence --request <request_id> читает запечатанную цепочку без расходования одноразового решения.",
+            "Сохраните снимок коммита в $control/candidate.json (права 0600), выполните attest run, возобновите прогон по запечатанному receipt_sha256 после сбоя и получите одноразовое решение через attest verify. Для чтения цепочки без расходования одноразового решения используйте attest evidence.",
           ],
+        },
+        code: {
+          label: "sh · complete attested resume flow",
+          language: "sh",
+          snippet: `umask 077
+control=$(mktemp -d)
+mkdir -m 700 "$control/state"
+
+cat > "$control/candidate.json" <<JSON
+{
+  "schema": 1,
+  "repository_id": 123456789,
+  "target_branch": "main",
+  "pull_request": 42,
+  "head_sha": "$head_sha",
+  "base_sha": "$base_sha",
+  "observed_at": $(date +%s)
+}
+JSON
+
+# 1. Initial attempt (if smoke fails, exits 1 and seals receipt_sha256)
+lirci --lima-home "$lima_home" attest run \\
+  --repo "$candidate_repo" --policy "$control/policy.json" \\
+  --candidate "$control/candidate.json" --state "$control/state" \\
+  --trusted-code --parallel 2 > "$control/first.json" || true
+
+parent_sha=$(jq -er .receipt_sha256 "$control/first.json")
+
+# 2. Policy-verified resume from the sealed parent
+lirci --lima-home "$lima_home" attest resume \\
+  --repo "$candidate_repo" --policy "$control/policy.json" \\
+  --candidate "$control/candidate.json" --state "$control/state" \\
+  --parent "$parent_sha" --trusted-code --parallel 2 > "$control/resumed.json"
+
+request_id=$(jq -er .request_id "$control/resumed.json")
+
+# 3. Read-only inspection (does not consume verify) + one-time decision
+lirci attest evidence \\
+  --repo "$candidate_repo" --policy "$control/policy.json" \\
+  --candidate "$control/candidate.json" --state "$control/state" \\
+  --request "$request_id"
+
+lirci attest verify \\
+  --repo "$candidate_repo" --policy "$control/policy.json" \\
+  --candidate "$control/candidate.json" --state "$control/state" \\
+  --request "$request_id"`,
         },
       },
       {
@@ -412,8 +542,8 @@ lirci --lima-home "$project_lima_home" cache warm --profile default`,
       ru: "Модель доверия, мульти-VM изоляция и ограничения",
     },
     description: {
-      en: "What LIRCI receipts prove, how dedicated Lima directories isolate projects, interrupted-VM recovery, and explicit operational limits.",
-      ru: "Что доказывают квитанции LIRCI, как отдельные каталоги Lima изолируют проекты, восстановление после сбоев и явные границы применимости.",
+      en: "What LIRCI receipts prove, how per-project Lima directories isolate workloads, interrupted-VM recovery, and explicit security boundaries.",
+      ru: "Что доказывают квитанции LIRCI, как каталоги Lima изолируют проекты, восстановление после сбоев и явные границы безопасности.",
     },
     sections: [
       {
@@ -424,16 +554,16 @@ lirci --lima-home "$project_lima_home" cache warm --profile default`,
         },
         bullets: {
           en: [
-            "Trusted code only: operators explicitly pass --trusted-code. Workflows can control the guest rootful Docker daemon; never run untrusted public fork PRs in a LIRCI VM.",
-            "No host folder mounts, no SSH agent forwarding, no host Docker socket, and hostLoopback: false on Lima 2.3+ templates.",
-            "Separate --lima-home directories give each project its own VM instance, runner.lock, runtime generation, and Docker daemon.",
-            "Host-authored receipts: the guest never chooses host paths; the host caps logs at 4 MiB per job (256 MiB source archive), writes mode-0600 files, and hashes everything itself.",
+            "Trusted code only: operators explicitly pass --trusted-code. Jobs within one project share that project's dedicated Lima VM and rootful guest Docker daemon — they are not security-isolated from one another. LIRCI is not a sandbox for untrusted PRs.",
+            "No project or home-directory mounts, no SSH agent forwarding, no host Docker socket, and hostLoopback: false on Lima 2.3+ templates. The optional Rosetta profile mounts only Apple's read-only runtime at /mnt/lima-rosetta via virtiofs.",
+            "Separate --lima-home directories give each project its own VM instance, runner.lock, runtime recovery state, and guest Docker daemon; the controller SQLite ledger is selected separately via --state.",
+            "Content-addressed receipts with policy-verified provenance: the host caps logs at 4 MiB per job (256 MiB source archive), writes mode-0600 files, and hashes everything itself. Receipts detect accidental drift and incompatibility — they are not independent hardware attestation.",
           ],
           ru: [
-            "Только доверенный код: оператор явно передаёт --trusted-code. Workflow может управлять rootful Docker внутри VM — никогда не запускайте недоверенные PR из форков локально.",
-            "Без монтирования хостовых папок, без SSH agent forwarding, без хостового Docker-сокета и с hostLoopback: false в шаблонах для Lima 2.3+.",
-            "Отдельный --lima-home даёт каждому проекту собственный экземпляр VM, runner.lock, поколение runtime и Docker-демон.",
-            "Квитанции формирует хост: гость не выбирает имена файлов; хост ограничивает логи 4 MiB на job (256 MiB на исходники), пишет файлы с правами 0600 и сам считает все SHA-256.",
+            "Только доверенный код: оператор явно передаёт --trusted-code. Jobs одного проекта разделяют выделенную Lima VM и rootful Docker-демон — они не изолированы друг от друга как недоверенный код. LIRCI не является песочницей для недоверенных PR.",
+            "Без монтирования папок проекта и домашнего каталога, без SSH agent forwarding, без хостового Docker-сокета и с hostLoopback: false на Lima 2.3+. Опциональный профиль Rosetta монтирует только read-only runtime Apple в /mnt/lima-rosetta через virtiofs.",
+            "Отдельный --lima-home даёт проекту собственный инстанс VM, runner.lock, состояние восстановления runtime и Docker-демон; SQLite-реестр контроллера задаётся отдельно через --state.",
+            "Content-addressed квитанции с policy-verified provenance: хост ограничивает логи 4 MiB на job (256 MiB на архив исходников), пишет файлы с правами 0600 и сам считает SHA-256. Квитанции защищают от случайного дрейфа и несовместимости, но не являются независимой аппаратной аттестацией.",
           ],
         },
       },

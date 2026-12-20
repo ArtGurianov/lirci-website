@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { DOC_PAGES } from "@/data/docs";
+import { LIRCI_VERSION } from "@/lib/site";
 import { Badge } from "./ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ export function DocsSidebar() {
           >
             {t("sidebarTitle")}
           </Link>
-          <Badge variant="outline">{t("versionBadge")}</Badge>
+          <Badge variant="outline">v{LIRCI_VERSION}</Badge>
         </div>
 
         <nav aria-label="Documentation" className="space-y-1">

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { AppLocale } from "@/i18n/routing";
 import {
   COMPETITORS,
+  COMPARISON_VERIFIED_DATE,
   type CompetitorCategory,
 } from "@/data/competitors";
 import { Badge } from "./ui/badge";
@@ -39,27 +40,32 @@ export function CompetitorTable({ showLimits = true }: { showLimits?: boolean })
   ];
 
   return (
-    <div className="space-y-8">
-      {/* Category filter bar */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        {filters.map((item) => {
-          const active = filter === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setFilter(item.id)}
-              className={cn(
-                "relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer",
-                active
-                  ? "border-primary/50 bg-primary/10 text-primary"
-                  : "border-border bg-card text-muted-foreground hover:border-[#2e343d] hover:text-foreground"
-              )}
-            >
-              {item.label}
-            </button>
-          );
-        })}
+    <div className="space-y-6">
+      {/* Category filter bar + verification date */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {filters.map((item) => {
+            const active = filter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setFilter(item.id)}
+                className={cn(
+                  "relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors cursor-pointer",
+                  active
+                    ? "border-primary/50 bg-primary/10 text-primary"
+                    : "border-border bg-card text-muted-foreground hover:border-[#2e343d] hover:text-foreground"
+                )}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        <span className="font-mono text-[11px] text-muted-foreground">
+          {COMPARISON_VERIFIED_DATE[locale]}
+        </span>
       </div>
 
       {/* Comparison Matrix */}
@@ -82,8 +88,7 @@ export function CompetitorTable({ showLimits = true }: { showLimits?: boolean })
                 <motion.tr
                   key={row.id}
                   layout
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  initial={false}
                   transition={{ duration: 0.2 }}
                   className={cn(
                     "align-top transition-colors",
@@ -106,6 +111,14 @@ export function CompetitorTable({ showLimits = true }: { showLimits?: boolean })
                     >
                       <span>{row.name}</span>
                       <ArrowUpRight className="size-3 text-muted-foreground" />
+                    </a>
+                    <a
+                      href={row.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 block font-mono text-[10px] font-normal text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      {row.sourceLabel} ↗
                     </a>
                   </td>
                   <td className="px-4 py-4">

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production SSG build
+        run: npm run build
+
+      - name: Verify static SSR visibility and metadata
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            for (const locale of ["en", "ru"]) {
+              const html = fs.readFileSync(`.next/server/app/${locale}.html`, "utf8");
+              if (!html.includes(`lang="${locale}"`)) {
+                throw new Error(`Missing lang="${locale}" in ${locale}.html`);
+              }
+              if (html.includes("opacity:0")) {
+                throw new Error(`Found hidden opacity:0 in static SSR HTML for ${locale}`);
+              }
+            }
+            const compareHtml = fs.readFileSync(".next/server/app/en/compare.html", "utf8");
+            if (!compareHtml.includes("https://lirci.artgurianov.com/en/compare")) {
+              throw new Error("Compare page OG/canonical URL did not resolve to /en/compare");
+            }
+            console.log("SSR_AND_METADATA_CHECKS_PASSED");
+          '

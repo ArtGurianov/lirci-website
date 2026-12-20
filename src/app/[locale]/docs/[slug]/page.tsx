@@ -7,7 +7,12 @@ import { Link } from "@/i18n/navigation";
 import { DOC_PAGES, getDocBySlug } from "@/data/docs";
 import { CodeBlock } from "@/components/code-block";
 import { Badge } from "@/components/ui/badge";
-import { buildAlternates, GITHUB_URL, LIRCI_VERSION, SITE_URL } from "@/lib/site";
+import {
+  buildPageMetadata,
+  GITHUB_URL,
+  LIRCI_VERSION,
+  SITE_URL,
+} from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -29,11 +34,13 @@ export async function generateMetadata({
   if (!page) return {};
   const typedLocale = locale as AppLocale;
 
-  return {
+  return buildPageMetadata({
+    locale: typedLocale,
+    path: `/docs/${slug}`,
     title: page.title[typedLocale],
     description: page.description[typedLocale],
-    alternates: buildAlternates(typedLocale, `/docs/${slug}`),
-  };
+    type: "article",
+  });
 }
 
 export default async function DocDetailPage({
@@ -127,7 +134,6 @@ export default async function DocDetailPage({
             {page.description[typedLocale]}
           </p>
 
-          {/* Compact in-page TOC */}
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
               {t("onThisPage")}:
@@ -175,6 +181,23 @@ export default async function DocDetailPage({
                 </ul>
               ) : null}
 
+              {section.links ? (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {section.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-[#060708] px-3 py-1.5 font-mono text-xs text-primary transition-colors hover:border-primary/50"
+                    >
+                      <span>{link.label[typedLocale]}</span>
+                      <ExternalLink className="size-3" />
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+
               {section.code ? (
                 <CodeBlock
                   label={section.code.label}
@@ -206,7 +229,6 @@ export default async function DocDetailPage({
           ))}
         </div>
 
-        {/* Footer links + Prev/Next */}
         <div className="mt-12 border-t border-border pt-6">
           <a
             href={`${GITHUB_URL}/tree/v${LIRCI_VERSION}/docs`}

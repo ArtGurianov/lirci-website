@@ -6,7 +6,11 @@ import { Link } from "@/i18n/navigation";
 import { DOC_PAGES } from "@/data/docs";
 import { CopyCommand } from "@/components/copy-command";
 import { Badge } from "@/components/ui/badge";
-import { buildAlternates, LIRCI_VERSION } from "@/lib/site";
+import {
+  buildPageMetadata,
+  HOMEBREW_INSTALL_SNIPPET,
+  LIRCI_VERSION,
+} from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -17,11 +21,12 @@ export async function generateMetadata({
   const typedLocale = locale as AppLocale;
   const t = await getTranslations({ locale, namespace: "meta" });
 
-  return {
+  return buildPageMetadata({
+    locale: typedLocale,
+    path: "/docs",
     title: t("docsTitle"),
     description: t("docsDescription"),
-    alternates: buildAlternates(typedLocale, "/docs"),
-  };
+  });
 }
 
 export default async function DocsIndexPage({
@@ -46,14 +51,14 @@ export default async function DocsIndexPage({
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
           {isRu
-            ? "Всё необходимое для установки LIRCI v0.6.0 на Apple Silicon, изоляции Lima VM, выборочного --job Review, Attested Resume и Advisory-публикации."
-            : "Everything you need to run LIRCI v0.6.0 on Apple Silicon: hardened Lima VMs, Rosetta AMD64 builds, selective --job Review, Attested Resume, and Advisory publishing."}
+            ? "Пошаговый путь от установки на Apple Silicon и первого прогона до управляемого resume, интеграции репозитория, Attested Resume и Advisory-публикации."
+            : "Step-by-step path from Apple Silicon installation and your first workflow run to controlled failure recovery, repository integration, Attested Resume, and Advisory publishing."}
         </p>
 
         <div className="mt-6 max-w-xl">
           <CopyCommand
             label="HOMEBREW QUICK INSTALL"
-            command="brew tap artgurianov/tap && brew install artgurianov/tap/lirci"
+            command={HOMEBREW_INSTALL_SNIPPET}
           />
         </div>
       </div>

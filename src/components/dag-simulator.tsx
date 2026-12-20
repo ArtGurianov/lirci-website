@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Database,
   PackageCheck,
+  Info,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs";
@@ -29,7 +30,6 @@ interface SimJob {
 }
 
 const SIM_JOBS: SimJob[] = [
-  // 14 PostgreSQL isolated matrix jobs
   { id: "pg-01", label: "pg:constraints", group: "pg", reusable: true },
   { id: "pg-02", label: "pg:session-boot", group: "pg", reusable: true },
   { id: "pg-03", label: "pg:provider-exec", group: "pg", reusable: true },
@@ -50,7 +50,6 @@ const SIM_JOBS: SimJob[] = [
     reusable: true,
     faultTarget: true,
   },
-  // 10 core validation jobs
   { id: "c-01", label: "workflow-lint", group: "core", reusable: false },
   { id: "c-02", label: "doc-contracts", group: "core", reusable: false },
   { id: "c-03", label: "contract-proof", group: "core", reusable: false },
@@ -61,7 +60,6 @@ const SIM_JOBS: SimJob[] = [
   { id: "c-08", label: "dbml-parity", group: "core", reusable: false },
   { id: "c-09", label: "consumer-v1", group: "core", reusable: false },
   { id: "c-10", label: "consumer-v2", group: "core", reusable: false },
-  // 1 final packaging job depending on all 24
   {
     id: "pkg-01",
     label: "release-candidate-artifact",
@@ -77,7 +75,6 @@ function stateFor(job: SimJob, phase: Phase): JobState {
     if (job.group === "pkg") return "blocked";
     return "pass";
   }
-  // phase === "resume"
   if (job.group === "pg" && !job.faultTarget) return "reused";
   return "pass";
 }
@@ -89,10 +86,14 @@ const PHASE_TELEMETRY: Record<
     executed: number;
     exitCode: number;
     wall: string;
+    attempt: string;
     receiptSha: string;
     parentSha: string | null;
     mode: "fresh" | "resume";
     decision: "eligible" | "refused";
+    failedJobs: string[];
+    executedPreview: string[];
+    reusedPreview: string[];
   }
 > = {
   fresh: {
@@ -100,30 +101,46 @@ const PHASE_TELEMETRY: Record<
     executed: 25,
     exitCode: 0,
     wall: "19m 54s",
+    attempt: "9a4f...c812",
     receiptSha: "9f3c7a1e...4b20d8a1",
     parentSha: null,
     mode: "fresh",
     decision: "eligible",
+    failedJobs: [],
+    executedPreview: ["workflow-lint", "pg:constraints", "... (25 total)"],
+    reusedPreview: [],
   },
   fault: {
     reused: 0,
     executed: 24,
     exitCode: 1,
     wall: "17m 03s",
+    attempt: "4b10...e73d",
     receiptSha: "d8e087ab...02a1b21",
     parentSha: null,
     mode: "fresh",
     decision: "refused",
+    failedJobs: ["pg:billing-conc", "release-candidate-artifact"],
+    executedPreview: ["workflow-lint", "pg:constraints", "... (24 ran)"],
+    reusedPreview: [],
   },
   resume: {
     reused: 13,
     executed: 12,
     exitCode: 0,
     wall: "12m 13s",
+    attempt: "7c2e...91fa",
     receiptSha: "55a1d1cc...2b75ac",
     parentSha: "d8e087ab...02a1b21",
     mode: "resume",
     decision: "eligible",
+    failedJobs: [],
+    executedPreview: [
+      "pg:billing-conc",
+      "release-candidate-artifact",
+      "... (12 total)",
+    ],
+    reusedPreview: ["pg:constraints", "pg:session-boot", "... (13 total)"],
   },
 };
 
@@ -143,9 +160,38 @@ export function DagSimulator() {
         ? t("noteFault")
         : t("noteResume");
 
+  const decisionJson = JSON.stringify(
+    {
+      schema: 2,
+      decision: stats.decision,
+      failed_jobs: stats.failedJobs,
+      receipt_sha256: stats.receiptSha,
+      provenance: {
+        mode: stats.mode,
+        attempt: stats.attempt,
+        parent_receipt_sha256: stats.parentSha,
+        executed: stats.executedPreview,
+        reused: stats.reusedPreview,
+      },
+    },
+    null,
+    2
+  );
+
   return (
     <div className="relative rounded-lg border border-border bg-card p-4 sm:p-6">
       <CornerCrosshairs />
+
+      {/* Explicit methodology banner */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/80 bg-[#070809] px-3.5 py-2 text-[11px] text-muted-foreground">
+        <span className="inline-flex items-center gap-2 font-mono">
+          <Info className="size-3.5 shrink-0 text-primary" />
+          {t("methodologyBadge")}
+        </span>
+        <span className="font-mono text-[10.5px] text-primary">
+          {t("reuseShareLabel")}
+        </span>
+      </div>
 
       {/* Top controls */}
       <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-center lg:justify-between">
@@ -226,10 +272,9 @@ export function DagSimulator() {
         </div>
       </div>
 
-      {/* Main DAG + Sealed Receipt Grid */}
+      {/* Main DAG + Decision Contract Panel */}
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.45fr_1fr]">
         <div className="space-y-4 rounded-md border border-border bg-[#060708] p-4">
-          {/* Matrix tier */}
           <div>
             <div className="mb-2.5 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
@@ -262,7 +307,7 @@ export function DagSimulator() {
                             ? "rgba(248, 113, 113, 0.1)"
                             : "rgba(52, 211, 153, 0.05)",
                     }}
-                    transition={{ duration: 0.28, delay: idx * 0.012 }}
+                    transition={{ duration: 0.25, delay: idx * 0.01 }}
                     className="flex items-center justify-between gap-1.5 rounded border px-2 py-1.5 font-mono text-[11px]"
                   >
                     <span className="truncate text-foreground/90">
@@ -281,7 +326,6 @@ export function DagSimulator() {
             </div>
           </div>
 
-          {/* Core validation tier */}
           <div className="border-t border-border/70 pt-3.5">
             <div className="mb-2.5 flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
@@ -304,13 +348,13 @@ export function DagSimulator() {
             </div>
           </div>
 
-          {/* Packaging leaf node */}
           <div className="border-t border-border/70 pt-3.5">
             {(() => {
               const st = stateFor(pkgJob, phase);
               return (
                 <motion.div
                   layout
+                  initial={false}
                   animate={{
                     borderColor:
                       st === "blocked"
@@ -352,7 +396,7 @@ export function DagSimulator() {
           </div>
         </div>
 
-        {/* Cryptographic Ledger Panel */}
+        {/* Real attest verify decision contract panel */}
         <div className="flex flex-col justify-between rounded-md border border-border bg-[#060708] p-4">
           <div>
             <div className="mb-3 flex items-center justify-between border-b border-border/80 pb-2.5">
@@ -366,42 +410,27 @@ export function DagSimulator() {
               </Badge>
             </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.pre
                 key={phase}
-                initial={{ opacity: 0, y: 6 }}
+                initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22 }}
-                className="overflow-x-auto font-mono text-[11.5px] leading-relaxed text-[#C9CDD3]"
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-x-auto font-mono text-[11px] leading-relaxed text-[#C9CDD3]"
               >
-                <code>{`{
-  "schema": 2,
-  "decision": "${stats.decision}",
-  "receipt_sha256": "${stats.receiptSha}",
-  "provenance": {
-    "mode": "${stats.mode}",
-    "parent_receipt_sha256": ${stats.parentSha ? `"${stats.parentSha}"` : "null"},
-    "reused_count": ${stats.reused},
-    "executed_count": ${stats.executed}
-  },
-  "runtime": {
-    "host_loopback": false,
-    "vm_generation": "verified",
-    "containers_left": 0
-  }
-}`}</code>
+                <code>{decisionJson}</code>
               </motion.pre>
             </AnimatePresence>
           </div>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={phase}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.22 }}
+              transition={{ duration: 0.2 }}
               className="mt-4 border-t border-border/80 pt-3 text-xs leading-relaxed text-muted-foreground"
             >
               {note}

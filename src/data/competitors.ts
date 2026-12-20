@@ -1,4 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
+import { LIRCI_VERSION } from "@/lib/site";
 
 export type CompetitorCategory = "local" | "engine" | "cloud";
 
@@ -6,6 +7,8 @@ export interface CompetitorRow {
   id: string;
   name: string;
   url: string;
+  sourceLabel: string;
+  sourceUrl: string;
   category: CompetitorCategory;
   highlight?: boolean;
   status: Record<AppLocale, string>;
@@ -19,16 +22,23 @@ export interface CompetitorRow {
   honestStrength: Record<AppLocale, string>;
 }
 
+export const COMPARISON_VERIFIED_DATE: Record<AppLocale, string> = {
+  en: "Facts & pricing verified December 2026",
+  ru: "Факты и тарифы проверены в декабре 2026",
+};
+
 export const COMPETITORS: CompetitorRow[] = [
   {
     id: "lirci",
     name: "LIRCI",
     url: "https://github.com/ArtGurianov/lirci",
+    sourceLabel: "LIRCI Trust & Evidence",
+    sourceUrl: `https://github.com/ArtGurianov/lirci/blob/v${LIRCI_VERSION}/docs/TRUST.md`,
     category: "local",
     highlight: true,
     status: {
-      en: "Active (v0.6.0)",
-      ru: "Активен (v0.6.0)",
+      en: `Active (v${LIRCI_VERSION})`,
+      ru: `Активен (v${LIRCI_VERSION})`,
     },
     statusTone: "active",
     pricing: {
@@ -36,34 +46,36 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Apache-2.0 · $0 облачных минут (работает на вашем Mac)",
     },
     isolation: {
-      en: "Dedicated Lima Linux VM (hostLoopback: false, no host mounts) + ephemeral Postgres/Redis per job",
-      ru: "Выделенная Lima Linux VM (hostLoopback: false, без хост-маунтов) + эфемерные Postgres/Redis на job",
+      en: "Dedicated Lima Linux VM per project (hostLoopback: false; no project/home mounts; optional read-only Rosetta mount); per-job networks for test services",
+      ru: "Выделенная Lima Linux VM на проект (hostLoopback: false; без монтирования проекта/хоста; опциональный read-only Rosetta); отдельные сети для тестовых сервисов",
     },
     workflow: {
       en: "Supported GitHub Actions YAML subset + reviewed compat adapters & --job selective Review",
       ru: "Поддерживаемое подмножество GitHub Actions YAML + compat-адаптеры и выборочный --job Review",
     },
     resumability: {
-      en: "Cryptographic local receipts + policy-verified attested resume on exact commit SHA (input allowlist, depth & age limits)",
-      ru: "Криптографические локальные квитанции + attested resume по политике на точном SHA (allowlist входов, глубина и TTL)",
+      en: "Content-addressed local receipts + policy-verified attested resume on exact commit SHA (input allowlist, depth & age limits)",
+      ru: "Content-addressed локальные квитанции + attested resume по политике на точном SHA (allowlist входов, глубина и TTL)",
     },
     offlineAndProviders: {
-      en: "100% offline core · Optional advisory publish to GitHub, GitLab.com & Bitbucket Cloud",
-      ru: "100% офлайн-ядро · Опциональная advisory-публикация в GitHub, GitLab.com и Bitbucket Cloud",
+      en: "No Git hosting account required for local runs & offline verification · Optional Advisory publish to GitHub, GitLab.com & Bitbucket Cloud",
+      ru: "Локальный запуск и офлайн-проверка без хостинг-аккаунта · Опциональный Advisory-вывод в GitHub, GitLab.com и Bitbucket Cloud",
     },
     appleSiliconAmd64: {
       en: "Native Apple Silicon + built-in read-only Rosetta 2 profile for linux/amd64 Docker builds",
       ru: "Нативный Apple Silicon + встроенный read-only профиль Rosetta 2 для сборок Docker linux/amd64",
     },
     honestStrength: {
-      en: "Built specifically for Apple Silicon & AI-heavy private repos; trusted code only, experimental enforce",
-      ru: "Создан для Apple Silicon и приватных репо с частыми AI-прогонами; только доверенный код, enforce экспериментальный",
+      en: "Built for Apple Silicon & AI-heavy private repos; trusted code only, not an untrusted PR sandbox, Enforce experimental",
+      ru: "Создан для Apple Silicon и приватных репо с частыми AI-прогонами; только доверенный код, не sandbox для недоверенных PR, Enforce экспериментальный",
     },
   },
   {
     id: "act",
     name: "nektos/act",
     url: "https://github.com/nektos/act",
+    sourceLabel: "nektos/act docs",
+    sourceUrl: "https://nektosact.com",
     category: "local",
     status: {
       en: "Active",
@@ -103,6 +115,8 @@ export const COMPETITORS: CompetitorRow[] = [
     id: "dagger",
     name: "Dagger",
     url: "https://dagger.io",
+    sourceLabel: "Dagger docs",
+    sourceUrl: "https://docs.dagger.io",
     category: "engine",
     status: {
       en: "Active",
@@ -142,6 +156,8 @@ export const COMPETITORS: CompetitorRow[] = [
     id: "earthly",
     name: "Earthly (EarthBuild)",
     url: "https://github.com/EarthBuild/earthbuild",
+    sourceLabel: "EarthBuild fork",
+    sourceUrl: "https://github.com/EarthBuild/earthbuild",
     category: "engine",
     status: {
       en: "Vendor unmaintained (Jul 2025) · Community fork",
@@ -161,8 +177,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Собственный DSL Earthfile (гибрид Dockerfile + Makefile) — не совместим с GitHub Actions YAML",
     },
     resumability: {
-      en: "BuildKit target & layer caching; no cryptographic job receipts or policy-verified resume",
-      ru: "Кэш слоёв и таргетов BuildKit; без криптографических квитанций и policy-verified resume",
+      en: "BuildKit target & layer caching; no content-addressed job receipts or policy-verified resume",
+      ru: "Кэш слоёв и таргетов BuildKit; без квитанций уровня job и policy-verified resume",
     },
     offlineAndProviders: {
       en: "Local once cached · Provider-agnostic across remote CIs",
@@ -181,6 +197,8 @@ export const COMPETITORS: CompetitorRow[] = [
     id: "github-actions",
     name: "GitHub Actions (Cloud)",
     url: "https://github.com/features/actions",
+    sourceLabel: "GitHub Actions billing",
+    sourceUrl: "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
     category: "cloud",
     status: {
       en: "Active (Standard)",
@@ -204,8 +222,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Есть облачный «Re-run failed jobs» на том же запушенном SHA (лимит 30д / 50 раз; списывает минуты)",
     },
     offlineAndProviders: {
-      en: "Cloud-only (zero offline execution) · GitHub only",
-      ru: "Только облако (нет офлайн-запуска) · Только GitHub",
+      en: "Cloud-only (no local execution) · GitHub only",
+      ru: "Только облако (нет локального запуска) · Только GitHub",
     },
     appleSiliconAmd64: {
       en: "Native cloud linux/amd64, linux/arm64, Windows & macOS runners",
@@ -220,6 +238,8 @@ export const COMPETITORS: CompetitorRow[] = [
     id: "gha-self-hosted",
     name: "GHA Self-Hosted Runner",
     url: "https://github.com/actions/runner",
+    sourceLabel: "actions/runner",
+    sourceUrl: "https://docs.github.com/en/actions/hosting-your-own-runners",
     category: "cloud",
     status: {
       en: "Active",
@@ -259,6 +279,8 @@ export const COMPETITORS: CompetitorRow[] = [
     id: "cloud-runners",
     name: "RunsOn / Blacksmith / Depot",
     url: "https://runs-on.com",
+    sourceLabel: "RunsOn / Blacksmith / Depot",
+    sourceUrl: "https://runs-on.com/pricing/",
     category: "cloud",
     status: {
       en: "Active",
@@ -298,6 +320,8 @@ export const COMPETITORS: CompetitorRow[] = [
     id: "gitlab-circleci-local",
     name: "gitlab-runner exec / CircleCI Local",
     url: "https://gitlab.com/gitlab-org/gitlab-runner",
+    sourceLabel: "GitLab 16.0 removals",
+    sourceUrl: "https://docs.gitlab.com/update/deprecations/#the-gitlab-runner-exec-command-is-deprecated",
     category: "local",
     status: {
       en: "Removed (GitLab 16.0 / CircleCI CLI v1)",

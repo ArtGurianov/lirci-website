@@ -1,17 +1,17 @@
-import { GITHUB_OWNER, GITHUB_REPO } from "./site";
+import { GITHUB_OWNER, GITHUB_REPO, LIRCI_VERSION } from "./site";
 
 export interface GitHubRepoStats {
-  stars: number;
-  forks: number;
+  stars: number | null;
+  forks: number | null;
   version: string;
-  updatedAt: string;
+  updatedAt: string | null;
 }
 
-const FALLBACK_STATS: GitHubRepoStats = {
-  stars: 1,
-  forks: 0,
-  version: "0.6.0",
-  updatedAt: "2026-12-20T00:00:00Z",
+const UNAVAILABLE_STATS: GitHubRepoStats = {
+  stars: null,
+  forks: null,
+  version: LIRCI_VERSION,
+  updatedAt: null,
 };
 
 export async function fetchGitHubStats(): Promise<GitHubRepoStats> {
@@ -33,7 +33,7 @@ export async function fetchGitHubStats(): Promise<GitHubRepoStats> {
     );
 
     if (!res.ok) {
-      return FALLBACK_STATS;
+      return UNAVAILABLE_STATS;
     }
 
     const data = (await res.json()) as {
@@ -45,15 +45,13 @@ export async function fetchGitHubStats(): Promise<GitHubRepoStats> {
       stars:
         typeof data.stargazers_count === "number"
           ? data.stargazers_count
-          : FALLBACK_STATS.stars,
+          : null,
       forks:
-        typeof data.forks_count === "number"
-          ? data.forks_count
-          : FALLBACK_STATS.forks,
-      version: FALLBACK_STATS.version,
+        typeof data.forks_count === "number" ? data.forks_count : null,
+      version: LIRCI_VERSION,
       updatedAt: new Date().toISOString(),
     };
   } catch {
-    return FALLBACK_STATS;
+    return UNAVAILABLE_STATS;
   }
 }

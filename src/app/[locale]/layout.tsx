@@ -6,8 +6,9 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { routing, type AppLocale } from "@/i18n/routing";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { MotionProvider } from "@/components/motion-primitives";
 import { fetchGitHubStats } from "@/lib/github";
-import { buildAlternates, SITE_URL } from "@/lib/site";
+import { buildPageMetadata, SITE_URL } from "@/lib/site";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -48,6 +49,13 @@ export async function generateMetadata({
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "meta" });
 
+  const pageMeta = buildPageMetadata({
+    locale: locale as AppLocale,
+    path: "",
+    title: t("title"),
+    description: t("description"),
+  });
+
   return {
     metadataBase: new URL(SITE_URL),
     applicationName: "LIRCI",
@@ -64,33 +72,10 @@ export async function generateMetadata({
       "attested resume",
       "Rosetta AMD64 Docker",
     ],
+    ...pageMeta,
     title: {
       default: t("title"),
       template: "%s · LIRCI",
-    },
-    description: t("description"),
-    alternates: buildAlternates(locale as AppLocale),
-    openGraph: {
-      type: "website",
-      siteName: "LIRCI",
-      locale: locale === "ru" ? "ru_RU" : "en_US",
-      url: `${SITE_URL}/${locale}`,
-      title: t("title"),
-      description: t("description"),
-      images: [
-        {
-          url: `${SITE_URL}/opengraph-image`,
-          width: 1200,
-          height: 630,
-          alt: "LIRCI — Local Isolated Resumable CI",
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: t("title"),
-      description: t("description"),
-      images: [`${SITE_URL}/opengraph-image`],
     },
   };
 }
@@ -121,11 +106,13 @@ export default async function LocaleLayout({
     >
       <body className="min-h-screen bg-background text-foreground antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <div className="relative flex min-h-screen flex-col">
-            <Navbar initialStars={stats.stars} />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
+          <MotionProvider>
+            <div className="relative flex min-h-screen flex-col">
+              <Navbar initialStars={stats.stars} />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
+          </MotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

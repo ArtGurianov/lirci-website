@@ -20,6 +20,7 @@ export function CopyCommand({
   className,
 }: CopyCommandProps) {
   const [copied, setCopied] = React.useState(false);
+  const lines = command.split("\n");
 
   async function onCopy() {
     try {
@@ -63,11 +64,16 @@ export function CopyCommand({
           </button>
         </div>
       ) : null}
-      <div className="flex items-center justify-between gap-3 px-3.5 py-3">
+      <div className="flex items-start justify-between gap-3 px-3.5 py-3">
         <pre className="overflow-x-auto font-mono text-xs sm:text-[13px] leading-relaxed text-[#E5E2DC]">
           <code>
-            <span className="select-none text-primary/70">$ </span>
-            {command}
+            {lines.map((line, i) => (
+              <span key={line} className="block">
+                <span className="select-none text-primary/70">$ </span>
+                {line}
+                {i < lines.length - 1 ? "\n" : ""}
+              </span>
+            ))}
           </code>
         </pre>
         {!label ? (
