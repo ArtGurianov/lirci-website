@@ -6,6 +6,8 @@
     "compareDescription": "Матрица штатных возможностей и сравнение 2026 года: LIRCI против nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger, Earthly и RunsOn/Blacksmith/Depot.",
     "docsTitle": "Документация — LIRCI",
     "docsDescription": "Полная документация LIRCI v0.7.0: упрощённая настройка Lima VM, MCP-сервер для AI-агентов, Rosetta AMD64, выборочный --job Review, attest preflight, Attested Resume и Advisory-публикация.",
+    "guidesTitle": "Практические гайды — LIRCI",
+    "guidesDescription": "Пошаговые разборы реальных сценариев LIRCI v0.7.0 на Apple Silicon: возобновление PostgreSQL-шардов, локальный запуск GitHub Actions без push, диагностика Rosetta после ребута VM, MCP-цикл агентов и attest preflight.",
     "changelogTitle": "История релизов — LIRCI",
     "changelogDescription": "История релизов LIRCI от v0.2.0 до v0.7.0: stdlib MCP-сервер, упрощённый onboarding VM, attest preflight, выборочный --job Review, Rosetta AMD64 и Attested Resume."
   },
@@ -13,6 +15,7 @@
     "overview": "Обзор",
     "architecture": "Архитектура",
     "compare": "Сравнение",
+    "guides": "Гайды",
     "docs": "Документация",
     "changelog": "Релизы",
     "starOnGithub": "Звезда"

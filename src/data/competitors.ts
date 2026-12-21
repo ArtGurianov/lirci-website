@@ -472,12 +472,12 @@ export const COMPETITORS: CompetitorRow[] = [
     id: "gitlab-circleci-local",
     name: "gitlab-runner exec / CircleCI Local",
     url: "https://gitlab.com/gitlab-org/gitlab-runner",
-    sourceLabel: "GitLab 16.0 removals",
-    sourceUrl: "https://docs.gitlab.com/update/deprecations/#the-gitlab-runner-exec-command-is-deprecated",
+    sourceLabel: "GitLab Runner 17.0 removal",
+    sourceUrl: "https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/4740",
     category: "local",
     status: {
-      en: "Removed (GitLab 16.0 / CircleCI CLI v1)",
-      ru: "Удалены (GitLab 16.0 / CircleCI CLI v1)",
+      en: "Removed (GitLab 17.0 / CircleCI CLI v1)",
+      ru: "Удалены (GitLab 17.0 / CircleCI CLI v1)",
     },
     statusTone: "deprecated",
     pricing: {

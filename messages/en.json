@@ -6,6 +6,8 @@
     "compareDescription": "Built-in capability matrix and 2026 feature comparison of LIRCI against nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger, Earthly, and RunsOn/Blacksmith/Depot.",
     "docsTitle": "Documentation — LIRCI",
     "docsDescription": "Complete LIRCI v0.7.0 documentation: guided Apple Silicon Lima VM onboarding, MCP server for AI agents, Rosetta AMD64 builds, selective --job Review, attest preflight, Attested Resume, and Advisory publishing.",
+    "guidesTitle": "Engineering Guides — LIRCI",
+    "guidesDescription": "Practical walkthroughs for LIRCI v0.7.0 on Apple Silicon: resuming PostgreSQL shards, running GitHub Actions locally without pushing, fixing Rosetta binfmt after VM reboots, MCP agent loops, and preflight diagnostics.",
     "changelogTitle": "Changelog — LIRCI Releases",
     "changelogDescription": "Release history of LIRCI from v0.2.0 through v0.7.0: stdlib MCP server, guided VM onboarding, attest preflight, selective --job Review, Rosetta AMD64, and Attested Resume."
   },
@@ -13,6 +15,7 @@
     "overview": "Overview",
     "architecture": "Architecture",
     "compare": "Compare",
+    "guides": "Guides",
     "docs": "Docs",
     "changelog": "Changelog",
     "starOnGithub": "Star"

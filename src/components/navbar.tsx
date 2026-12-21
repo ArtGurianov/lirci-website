@@ -33,6 +33,11 @@ export function Navbar({ initialStars }: NavbarProps) {
       match: (p: string) => p.startsWith("/compare"),
     },
     {
+      href: "/guides",
+      label: t("guides"),
+      match: (p: string) => p.startsWith("/guides"),
+    },
+    {
       href: "/docs",
       label: t("docs"),
       match: (p: string) => p.startsWith("/docs"),

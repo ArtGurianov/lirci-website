@@ -86,6 +86,22 @@ export async function Footer() {
             <ul className="space-y-2 text-muted-foreground">
               <li>
                 <Link
+                  href="/guides"
+                  className="hover:text-foreground transition-colors"
+                >
+                  {nav("guides")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/guides/resume-postgresql-ci-shards"
+                  className="hover:text-foreground transition-colors"
+                >
+                  PostgreSQL Shard Resume
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/docs/getting-started"
                   className="hover:text-foreground transition-colors"
                 >
