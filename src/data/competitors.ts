@@ -289,24 +289,24 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Apache-2.0 ядро ($0 локально) · Dagger Cloud $0–$200+/мес",
     },
     isolation: {
-      en: "BuildKit-based Dagger Engine container running on host Docker / Podman / Colima",
-      ru: "BuildKit-движок Dagger в контейнере поверх хостового Docker / Podman / Colima",
+      en: "Custom Dagger Engine container (v0.21+) running on host Docker / Podman / Colima",
+      ru: "Собственный движок Dagger (с v0.21+) в контейнере поверх хостового Docker / Podman / Colima",
     },
     workflow: {
       en: "Custom programmable SDKs (Go, TypeScript, Python, etc.) — requires rewriting YAML pipelines",
       ru: "Собственные SDK (Go, TypeScript, Python и др.) — требует переписать YAML-пайплайны в код",
     },
     resumability: {
-      en: "BuildKit content-addressed step cache; no GHA YAML receipts or offline attestation policies",
-      ru: "Content-addressed кэш шагов BuildKit; без GHA YAML-квитанций и офлайн-политик аттестации",
+      en: "Content-addressed DAG operation cache in Dagger Engine; no GHA YAML receipts or offline attestation policies",
+      ru: "Content-addressed кэш операций DAG в Dagger Engine; без GHA YAML-квитанций и офлайн-политик аттестации",
     },
     offlineAndProviders: {
       en: "Local parity once cached · Provider-agnostic (runs inside any CI)",
       ru: "Локальный паритет при кэше · Провайдеро-независимый (запускается в любом CI)",
     },
     appleSiliconAmd64: {
-      en: "BuildKit multi-platform calls via host container runtime binfmt (QEMU / Rosetta)",
-      ru: "Мультиплатформенный BuildKit через binfmt хостового Docker (QEMU / Rosetta)",
+      en: "Multi-platform container calls via host container runtime binfmt (QEMU / Rosetta)",
+      ru: "Мультиплатформенные вызовы через binfmt хостового Docker (QEMU / Rosetta)",
     },
     honestStrength: {
       en: "Beats LIRCI on step-level caching granularity, typed SDKs, cross-platform reach, and module ecosystem",
@@ -359,7 +359,7 @@ export const COMPETITORS: CompetitorRow[] = [
     name: "GitHub Actions (Cloud)",
     url: "https://github.com/features/actions",
     sourceLabel: "GitHub Actions billing",
-    sourceUrl: "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    sourceUrl: "https://docs.github.com/en/actions/concepts/billing-and-usage",
     category: "cloud",
     status: { en: "Active (Standard)", ru: "Активен (стандарт)" },
     statusTone: "active",

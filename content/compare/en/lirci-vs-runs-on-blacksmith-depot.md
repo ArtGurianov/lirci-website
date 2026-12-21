@@ -48,7 +48,7 @@ sources:
   - label: "Blacksmith documentation"
     url: "https://www.blacksmith.sh/"
   - label: "Depot GitHub Actions runners documentation"
-    url: "https://depot.dev/products/github-actions-runners"
+    url: "https://depot.dev/docs/github-actions/overview"
 ---
 
 ## Faster cloud runners vs. moving compute to your desk
@@ -74,7 +74,7 @@ A wave of startups — **RunsOn** (ephemeral AWS EC2 runners in your own account
 Consider an AI coding agent working on a private backend repository with 150+ integration tests:
 
 - **With cloud accelerators (RunsOn / Blacksmith / Depot):** Each iteration requires committing, pushing to a remote branch, triggering a GitHub webhook, provisioning or waking a cloud VM, streaming logs back over HTTPS, and waiting for remote status APIs — all while paying recurring cloud compute or SaaS fees.
-- **With LIRCI v0.7.0:** The agent connects to `lirci mcp` locally over stdio, calls `lirci_compat_plan` with selective `jobs: [...]`, executes inside your isolated per-project Lima VM, reads bounded redacted failure logs via `lirci_job_log`, patches the bug, and calls `lirci_compat_resume` to skip verified passing shards — **zero `git push`, zero cloud minutes, zero remote webhook latency.**
+- **With LIRCI v0.7.0:** The agent connects to `lirci mcp` locally over stdio, calls `lirci_compat_plan` with selective `jobs: [...]`, executes inside your isolated per-project Lima VM, and reads bounded redacted failure logs via `lirci_job_log`. After committing a code fix, it runs a targeted `lirci_compat_run` on just the affected job group (since `compat resume` is strictly bound to one commit SHA and refuses new commits with `IDENTITY_MISMATCH`); on a transient failure on the same SHA, `lirci_compat_resume` skips verified passing shards and repeats only the failed job — **zero `git push`, zero cloud minutes, zero remote webhook latency.**
 
 When the branch is ready, you run `lirci attest preflight` + `lirci attest run` (or `resume`) and optionally publish an Advisory GitHub Check via `lirci publish-check`.
 

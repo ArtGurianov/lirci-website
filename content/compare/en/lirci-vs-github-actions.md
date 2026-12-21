@@ -20,7 +20,7 @@ quickFacts:
     competitor: "GitHub-hosted ephemeral cloud VMs (triggered on git push/PR)"
   - axis: "Cloud CI minutes"
     lirci: "$0 cloud minutes for local execution and verification"
-    competitor: "Free tier quota (2,000–3,000 Linux min/mo on private repos), then per-minute billing"
+    competitor: "Plan-included compute allowance on private repos, then metered per-minute billing"
   - axis: "Run without pushing"
     lirci: "Yes — runs against exact local Git commits"
     competitor: "No — requires pushing commits to GitHub"
@@ -43,8 +43,8 @@ faq:
   - q: "Can I reuse my existing .github/workflows YAML?"
     a: "LIRCI runs a documented subset of GitHub Actions YAML (matrices, needs, outputs, artifacts, conditional if, ephemeral service containers) and refuses unsupported syntax explicitly so nothing drifts silently."
 sources:
-  - label: "GitHub Actions billing documentation"
-    url: "https://docs.github.com/en/billing/managing-billing-for-products/managing-billing-for-github-actions/about-billing-for-github-actions"
+  - label: "GitHub Actions billing and usage"
+    url: "https://docs.github.com/en/actions/concepts/billing-and-usage"
   - label: "GitHub Docs: Re-running workflows and jobs"
     url: "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs"
   - label: "LIRCI Advisory Publishing Guide"
@@ -55,7 +55,7 @@ sources:
 
 AI coding agents changed the ratio of code generation to verification. Writing a migration, refactoring a service, and adding 40 integration tests now takes minutes. Verifying those changes on **GitHub Actions Cloud** still requires pushing commits, waiting for hosted runners, pulling dependencies, spinning up PostgreSQL containers, and burning private-repository CI minutes on every iteration.
 
-Even on GitHub Pro (3,000 included Linux minutes/month for private repositories), running a 15–35 minute database and Docker build pipeline across several active branches eats the monthly quota quickly — while a multi-core Apple Silicon Mac sits mostly idle on your desk.
+Even with included compute allowances on private repositories, running a 15–35 minute database and Docker build pipeline across several active branches eats through plan budgets quickly — while a multi-core Apple Silicon Mac sits mostly idle on your desk.
 
 **LIRCI** moves that inner-loop and pre-merge verification onto your local Apple Silicon machine inside a dedicated Lima Linux VM, while letting you optionally publish verified Advisory checks back to GitHub, GitLab.com, or Bitbucket Cloud.
 
@@ -110,7 +110,7 @@ Instead of having an AI coding agent push speculative commits and wait on remote
 }
 ```
 
-Your coding agent plans a selective subgraph, runs it locally inside Lima, reads bounded secret-scrubbed failure logs via `lirci_job_log`, fixes the bug, and resumes without repeating verified database shards — while `attest` and `publish-check` stay strictly outside MCP under your operator control.
+Your coding agent plans a selective subgraph, runs it locally inside Lima, and reads bounded secret-scrubbed failure logs via `lirci_job_log`. After editing code and creating a new commit, the agent runs a fresh selective `lirci_compat_run` on only the affected `--job` subgraph (`compat resume` is bound to an exact commit SHA and refuses mismatched commits with `IDENTITY_MISMATCH`). When a transient network, registry, or flaky-service failure happens on the same SHA, `lirci_compat_resume` retries only the failed job without repeating verified passing shards — while `attest` and `publish-check` stay strictly outside MCP under your operator control.
 
 ### 4. Keep GitHub Checks without GitHub Actions compute
 When your local attested run passes, `lirci publish-check` verifies the offline decision and posts an Advisory Check Run to GitHub (including GitHub Free private repositories) — or to GitLab.com and Bitbucket Cloud if you move hosts.

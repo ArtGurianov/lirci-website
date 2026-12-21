@@ -53,7 +53,7 @@ sources:
 
 **Earthly** earned genuine developer love because it tackled a painful truth: debugging CI by pushing 15 `fix ci` commits to a remote server is miserable. By blending Makefile targets with Dockerfile-like BuildKit layers (`Earthfile`), Earthly let engineers reproduce builds locally with aggressive layer caching.
 
-With Earthly Cloud sunset and the open-source `earthly/earthly` repository archived, teams evaluating local containerized CI in 2026 face a practical choice: **Dagger** (programmable SDKs on BuildKit), **Docker Buildx Bake** (pure container builds), **nektos/act** (ad-hoc local GHA), or **LIRCI** (for Apple Silicon teams wanting managed Linux VM isolation + verifiable job-level resume).
+With Earthly Cloud sunset and the open-source `earthly/earthly` repository archived, teams evaluating local containerized CI in 2026 face a practical choice: **Dagger** (programmable SDKs on its custom Dagger Engine), **Docker Buildx Bake** (pure container builds), **nektos/act** (ad-hoc local GHA), or **LIRCI** (for Apple Silicon teams wanting managed Linux VM isolation + verifiable job-level resume).
 
 ## Side-by-Side Comparison
 

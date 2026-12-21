@@ -7,7 +7,7 @@ import { CompetitorTable } from "@/components/competitor-table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getAllComparisonMetas } from "@/lib/compare-articles";
-import { buildPageMetadata, SITE_URL } from "@/lib/site";
+import { buildPageMetadata, serializeJsonLd, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -90,7 +90,7 @@ export default async function ComparePage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
         <div className="max-w-3xl">

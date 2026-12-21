@@ -1,16 +1,13 @@
 import type { MetadataRoute } from "next";
-import { routing } from "@/i18n/routing";
+import { routing, type AppLocale } from "@/i18n/routing";
 import { DOC_PAGES } from "@/data/docs";
-import { getAllComparisonSlugs } from "@/lib/compare-articles";
-import { SITE_URL } from "@/lib/site";
+import { getAllComparisonMetas } from "@/lib/compare-articles";
+import { SITE_UPDATED_AT, SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-  const compareSlugs = getAllComparisonSlugs();
-  const routes = [
+  const staticRoutes = [
     "",
     "/compare",
-    ...compareSlugs.map((slug) => `/compare/${slug}`),
     "/changelog",
     "/docs",
     ...DOC_PAGES.map((page) => `/docs/${page.slug}`),
@@ -18,19 +15,35 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const entries: MetadataRoute.Sitemap = [];
 
-  for (const route of routes) {
+  for (const route of staticRoutes) {
     for (const locale of routing.locales) {
-      const isCompareArticle = route.startsWith("/compare/");
       entries.push({
         url: `${SITE_URL}/${locale}${route}`,
-        lastModified: now,
+        lastModified: SITE_UPDATED_AT,
         changeFrequency: route === "" ? "weekly" : "monthly",
-        priority:
-          route === ""
-            ? 1.0
-            : route === "/compare" || isCompareArticle
-              ? 0.9
-              : 0.8,
+        priority: route === "" ? 1.0 : route === "/compare" ? 0.9 : 0.8,
+        alternates: {
+          languages: {
+            en: `${SITE_URL}/en${route}`,
+            ru: `${SITE_URL}/ru${route}`,
+          },
+        },
+      });
+    }
+  }
+
+  for (const locale of routing.locales) {
+    const metas = getAllComparisonMetas(locale as AppLocale);
+    for (const meta of metas) {
+      const route = `/compare/${meta.slug}`;
+      const lastModified = new Date(`${meta.updatedAt}T00:00:00Z`);
+      entries.push({
+        url: `${SITE_URL}/${locale}${route}`,
+        lastModified: Number.isNaN(lastModified.getTime())
+          ? SITE_UPDATED_AT
+          : lastModified,
+        changeFrequency: "monthly",
+        priority: 0.9,
         alternates: {
           languages: {
             en: `${SITE_URL}/en${route}`,

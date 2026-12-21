@@ -53,7 +53,7 @@ sources:
 
 **Earthly** полюбился разработчикам за понятную идею: отлаживать CI десятью коммитами `fix ci` в удалённой ветке — мучение. Совместив цели Makefile с кэшированием слоёв BuildKit (`Earthfile`), Earthly сделал локальные сборки воспроизводимыми.
 
-После закрытия Earthly Cloud и архивации `earthly/earthly` команды выбирают между **Dagger** (программируемые SDK на BuildKit), **Docker Buildx Bake** (чистые сборки образов), **nektos/act** (ad-hoc локальный GHA) и **LIRCI** (для Apple Silicon с управляемой Linux VM и проверяемым переиспользованием jobs).
+После закрытия Earthly Cloud и архивации `earthly/earthly` команды выбирают между **Dagger** (программируемые SDK на собственном Dagger Engine), **Docker Buildx Bake** (чистые сборки образов), **nektos/act** (ad-hoc локальный GHA) и **LIRCI** (для Apple Silicon с управляемой Linux VM и проверяемым переиспользованием jobs).
 
 ## Сравнение
 

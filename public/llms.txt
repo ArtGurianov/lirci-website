@@ -25,7 +25,7 @@ Four complementary capabilities in one Apache-2.0 engine:
 - [LIRCI vs nektos/act](https://lirci.artgurianov.com/en/compare/lirci-vs-act): Managed per-project Lima VM & Attested Resume vs host Docker & mutable `--reuse`.
 - [LIRCI vs GitHub Actions Cloud](https://lirci.artgurianov.com/en/compare/lirci-vs-github-actions): Local Apple Silicon compute & MCP vs hosted cloud minutes and push-wait loops.
 - [LIRCI vs GitHub Self-Hosted Runners](https://lirci.artgurianov.com/en/compare/lirci-vs-github-self-hosted-runners): Zero-push local Linux VM & offline provenance vs GitHub control-plane runners.
-- [LIRCI vs Dagger](https://lirci.artgurianov.com/en/compare/lirci-vs-dagger): Existing GitHub Actions YAML & offline Attested Resume vs programmable BuildKit SDKs.
+- [LIRCI vs Dagger](https://lirci.artgurianov.com/en/compare/lirci-vs-dagger): Existing GitHub Actions YAML & offline Attested Resume vs programmable Dagger Engine SDKs.
 - [LIRCI vs Earthly](https://lirci.artgurianov.com/en/compare/lirci-vs-earthly): Actively maintained Apache-2.0 Apple Silicon alternative after Earthly's archival.
 - [LIRCI vs RunsOn, Blacksmith & Depot](https://lirci.artgurianov.com/en/compare/lirci-vs-runs-on-blacksmith-depot): Zero-push $0 local Apple Silicon CI & MCP vs faster cloud GitHub runners.
 - [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.7.0.
