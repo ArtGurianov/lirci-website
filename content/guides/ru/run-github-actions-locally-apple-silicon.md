@@ -196,7 +196,7 @@ lirci --lima-home "$LIMA_DIR" compat inspect \
   --manifest lirci.yml --job api-tests --receipt "$out"
 ```
 
-Фрагмент реального вывода `compat inspect` из нативного прогона фикстуры `api-demo` (LIRCI v0.7.0, ~0,9 с):
+Фрагмент реального вывода `compat inspect` из нативного прогона фикстуры `api-demo` (LIRCI v0.7.0, время выполнения job по квитанции — `907 мс`):
 
 ```json
 {

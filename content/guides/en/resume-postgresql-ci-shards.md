@@ -403,7 +403,7 @@ Actual `attest verify` decision excerpt from the native run of this fixture on L
 ```
 
 - **Fresh PostgreSQL on retry:** `pg-tests--03` does **not** touch any leftover container or data directory from attempt 1 — LIRCI spins up a brand-new internal Docker network and fresh PostgreSQL container for shard `03`, executes its assigned SQL files, and removes the database container before sealing.
-- **Blocked downstream runs cleanly:** Because `package` depends on all four shards and was previously `blocked`, it executes fresh once `pg-tests--03` passes and seals the final archive.
+- **Blocked downstream runs cleanly:** Because `package` depends on all four shards and was previously `blocked`, it executes fresh once `pg-tests--03` passes, writes `dist/release.txt`, prints its SHA-256 checksum, and completes the attested attempt.
 - **Exact parity:** `provenance.reused` and `provenance.executed` match the `attest preflight` forecast 1:1, with zero leftover containers in the VM.
 
 > **Important boundary:** Attested Resume operates on a **compatible commit SHA and execution identity**. If fixing shard `03` required editing application or test code and creating a new commit SHA, start a fresh `attest run` (or run a fast diagnostic `lirci compat run --job pg-tests` while iterating).

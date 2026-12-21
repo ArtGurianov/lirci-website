@@ -201,7 +201,7 @@ lirci --lima-home "$LIMA_DIR" compat inspect \
   --manifest lirci.yml --job api-tests --receipt "$out"
 ```
 
-Verified `compat inspect` excerpt from a native run of this exact `api-demo` fixture (LIRCI v0.7.0, ~0.9 s wall time):
+Verified `compat inspect` excerpt from a native run of this exact `api-demo` fixture (LIRCI v0.7.0, job execution time `907 ms` in the receipt):
 
 ```json
 {
