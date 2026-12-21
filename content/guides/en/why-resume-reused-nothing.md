@@ -10,7 +10,7 @@ keywords:
   - "empty_resume_inputs lirci"
   - "lima_generation_closed recovery"
   - "ci image cache vs build cache vs attested resume"
-summary: "Use `lirci attest preflight --parent <sha256>` to diagnose why a resumed attempt would re-run jobs before spending compute — covering all 6 invalidation triggers and contrasting image cache, build cache, and policy-verified job reuse on one concrete example."
+summary: "Use `lirci attest preflight --parent <sha256>` to diagnose why a resumed attempt would re-run jobs before spending compute — covering all 7 invalidation triggers and contrasting image cache, build cache, and policy-verified job reuse on one concrete example."
 updatedAt: "2026-12-21"
 readingTime: "7 min"
 prerequisites:

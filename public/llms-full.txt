@@ -46,7 +46,7 @@ LIRCI is an open-source, agent-native local CI runner with verifiable job reuse,
   - `run-github-actions-locally-apple-silicon`: Clean-machine guide from Homebrew + GPG-verified `vm init` to building a minimal Alpine worker and running selective `--job api-tests` without `git push`.
   - `lima-rosetta-exec-format-error`: Root cause and persistent fix for `LIMA_ROSETTA_BINFMT_DISABLED` / AMD64 `exec format error` after Lima VM reboots.
   - `connect-codex-claude-code-local-ci-mcp`: Native MCP configs for Claude Code, Codex, and OpenCode with operator allowlists and both real agent loops (`run` vs `resume`).
-  - `why-resume-reused-nothing`: Diagnostic table of all 6 reuse invalidation reasons plus comparison of image cache, build cache, and policy-verified job reuse.
+  - `why-resume-reused-nothing`: Diagnostic table of all 7 reuse invalidation reasons plus comparison of image cache, build cache, and policy-verified job reuse.
 - Competitor Comparisons (`/en/compare`, `/ru/compare`):
   - `lirci-vs-act`, `lirci-vs-github-actions`, `lirci-vs-github-self-hosted-runners`, `lirci-vs-dagger`, `lirci-vs-earthly`, `lirci-vs-runs-on-blacksmith-depot`.
 

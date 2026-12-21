@@ -10,7 +10,7 @@ keywords:
   - "empty_resume_inputs lirci"
   - "lima_generation_closed восстановление"
   - "кэш образов кэш сборки и проверяемый reuse jobs"
-summary: "Как с помощью read-only `lirci attest preflight --parent <sha256>` заранее увидеть причину любого отказа reuse (6 реальных сценариев и точные коды LIRCI v0.7.0) и как на одном примере работают три разных слоя ускорения: кэш образов, кэш сборки и policy-verified Attested Resume."
+summary: "Как с помощью read-only `lirci attest preflight --parent <sha256>` заранее увидеть причину любого отказа reuse (7 реальных сценариев и точные коды LIRCI v0.7.0) и как на одном примере работают три разных слоя ускорения: кэш образов, кэш сборки и policy-verified Attested Resume."
 updatedAt: "2026-12-21"
 readingTime: "7 мин"
 prerequisites:
