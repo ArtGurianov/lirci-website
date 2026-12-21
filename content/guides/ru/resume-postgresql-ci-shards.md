@@ -3,19 +3,19 @@ order: 1
 category: "Attested Resume"
 title: "Как возобновить PostgreSQL CI после сбоя одного шарда без повтора успешных шардов"
 headline: "Возобновление PostgreSQL CI после сбоя шарда"
-description: "Полная запускаемая синтетическая 4-шардовая PostgreSQL-фикстура с job упаковки в LIRCI v0.7.0: валидный адаптер, генератор политики schema 2, контролируемый сбой, read-only attest preflight, 3 reuse, повтор в свежей БД и верификация на том же SHA."
+description: "Сквозной нативный разбор 4-шардовой PostgreSQL-фикстуры с job упаковки на LIRCI v0.7.0: сборка worker-образа, pinned Postgres, генератор политики schema 2, контролируемый сбой шарда 03 через /cache volume, read-only attest preflight, 3 reuse, повтор в свежей БД и решение eligible."
 keywords:
   - "возобновить postgresql ci после сбоя шарда"
   - "attested resume ci"
   - "lirci attest preflight"
   - "перезапуск упавшего шарда тестов без повтора остальных"
   - "локальная матрица postgresql ci apple silicon"
-summary: "Собираем самодостаточную 4-шардовую матрицу PostgreSQL (`pg-tests--01`..`pg-tests--04`) с зависимым job `package` в LIRCI v0.7.0, генерируем валидную политику schema 2, воспроизводим сбой 3-го шарда, сверяем прогноз через read-only `attest preflight` и возобновляем прогон на том же SHA: 3 шарда переиспользуются, `pg-tests--03` перепроходит в свежем контейнере PostgreSQL, а `package` выполняется заново."
+summary: "Собираем и нативно прогоняем 4-шардовую матрицу PostgreSQL (`pg-tests--01`..`pg-tests--04`) с зависимым job `package` на LIRCI v0.7.0 — предзагружаем реальные образы worker и PostgreSQL, воспроизводим контролируемый сбой шарда 03 через VM-локальный volume `/cache`, сверяем прогноз в read-only `attest preflight` и получаем решение `eligible` с 3 reuse и свежим повтором шарда 03."
 updatedAt: "2026-12-21"
-readingTime: "9 мин"
+readingTime: "10 мин"
 prerequisites:
   - "Mac на Apple Silicon с установленным LIRCI v0.7.0 через Homebrew (`brew install artgurianov/tap/lirci`)"
-  - "Выделенная Lima VM, прошедшая `lirci doctor --json`, с предзагруженными образами worker и `postgres`"
+  - "Выделенная Lima VM в `$LIMA_DIR`, прошедшая `lirci --lima-home \"$LIMA_DIR\" doctor --json`"
   - "Приватный каталог контроллера (`mode 0700`) вне репозитория и утилита `jq`"
 relatedDocs:
   - label: "Справочник Attested Resume"
@@ -35,16 +35,43 @@ relatedDocs:
 
 **LIRCI Attested Resume (schema 2)** запечатывает каждый результат в SQLite-реестр оператора и перед переиспользованием на том же SHA сверяет политику, allowlist входов, runtime и поколение VM.
 
-## 1. Запускаемая синтетическая 4-шардовая фикстура PostgreSQL
+## 1. Предзагрузка PostgreSQL и сборка worker-образа внутри Lima VM
 
-Все файлы ниже проверены компилятором и валидатором политики LIRCI v0.7.0 (`lirci compat plan` и `lirci attest preflight`). Обратите внимание на два строгих требования парсера:
+Все команды ниже пройдены нативно end-to-end на LIRCI v0.7.0 в изолированной Lima VM (`local-ci-v01`). Сначала загрузите закреплённый по digest образ PostgreSQL и соберите компактный Alpine worker-образ с `bash`, `git`, `python3`, `py3-yaml`, `socat` и `postgresql-client` внутри гостевого Docker:
 
-- В `services.postgres.options` флаги Docker передаются через пробел (`--health-cmd "..." --health-interval 2s`), **а не** через `=` (`COMPAT_UNSUPPORTED`).
-- Матрица `shard: ["01", "02", "03", "04"]` раскрывается в точные идентификаторы `pg-tests--01`, `pg-tests--02`, `pg-tests--03` и `pg-tests--04` (плюс зависимый `package`).
+```sh
+export LIMA_DIR="$HOME/.config/pg-demo-ci/lima"
+export ALPINE_PIN="docker.io/library/alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab"
+export POSTGRES_PIN="docker.io/library/postgres@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811"
 
-Создайте `.github/workflows/ci.yml`:
+export PG_WORKER_ID=$(LIMA_HOME="$LIMA_DIR" limactl shell --workdir=/tmp local-ci-v01 -- /bin/bash --noprofile --norc -euo pipefail -c "
+sudo -n docker pull -q ${POSTGRES_PIN} >/dev/null
+cat <<'EOF' | sudo -n docker build -q -t lirci-pg-worker:local - >/dev/null
+FROM ${ALPINE_PIN}
+RUN apk add --no-cache bash git python3 py3-yaml socat postgresql-client
+EOF
+sudo -n docker image inspect lirci-pg-worker:local --format '{{.Id}}'
+")
+
+printf 'Worker image ID: %s\n' "$PG_WORKER_ID"
+```
+
+## 2. Создание запускаемой 4-шардовой фикстуры PostgreSQL
+
+Учтите три строгих правила LIRCI v0.7.0:
+- В `services.postgres.options` флаги Docker передаются через пробел (`--health-cmd "..." --health-interval 2s`), **а не** через `=`.
+- Матрица `shard: ["01", "02", "03", "04"]` раскрывается в точные идентификаторы `pg-tests--01`, `pg-tests--02`, `pg-tests--03` и `pg-tests--04` (плюс `package`).
+- Поле `"cache": "lirci-pg-demo-cache"` в `scripts/ci-local/lirci.json` монтирует VM-локальный Docker named volume `lirci-pg-demo-cache` в `/cache` каждого worker-контейнера — это позволяет чисто и воспроизводимо включать и снимать контролируемый сбой шарда `03` без изменения коммита.
+
+Создайте каталог репозитория и `.github/workflows/ci.yml`:
+
+```sh
+mkdir -p pg-demo/.github/workflows pg-demo/scripts/ci pg-demo/scripts/ci-local pg-demo/tests/pg
+cd pg-demo
+```
 
 ```yaml
+# .github/workflows/ci.yml
 name: Synthetic PostgreSQL Shards + Package
 on:
   pull_request: {}
@@ -82,19 +109,17 @@ jobs:
         run: bash scripts/ci/package-artifact.sh
 ```
 
-Добавьте скрипт шардирования (`scripts/ci/run-pg-shard.sh`), скрипт упаковки (`scripts/ci/package-artifact.sh`) и 8 синтетических SQL-тестов (`tests/pg/01-check.test.sql` .. `08-check.test.sql`). Детерминированное разбиение гарантирует покрытие без дублей и пропусков:
+Добавьте скрипт шардирования (`scripts/ci/run-pg-shard.sh`), скрипт упаковки (`scripts/ci/package-artifact.sh`), 8 синтетических SQL-тестов (`tests/pg/01-check.test.sql`..`08-check.test.sql`) и адаптер (`scripts/ci-local/lirci.json`) с реальными `$PG_WORKER_ID` и `$POSTGRES_PIN`:
 
 ```sh
-mkdir -p .github/workflows scripts/ci scripts/ci-local tests/pg
-
 cat > scripts/ci/run-pg-shard.sh <<'SH'
 #!/usr/bin/env bash
 set -euo pipefail
 shard="$1"
 total="$2"
 
-# Контролируемый сбой на шарде 03 для демонстрации Attested Resume
-if [[ "$shard" == "03" && -f /var/lib/lirci-pg-demo/fail-shard-03 ]]; then
+# Контролируемый сбой через VM-локальный cache volume, смонтированный в /cache
+if [[ "$shard" == "03" && -f /cache/fail-shard-03 ]]; then
   echo "Controlled failure triggered on shard 03" >&2
   exit 42
 fi
@@ -126,28 +151,24 @@ chmod +x scripts/ci/package-artifact.sh
 for n in 01 02 03 04 05 06 07 08; do
   printf 'SELECT %d AS ok;\n' "$((10#$n))" > "tests/pg/${n}-check.test.sql"
 done
-```
 
-Добавьте адаптер (`scripts/ci-local/lirci.json`). Подставьте вместо демонстрационных `sha256:...` реальные ID вашего worker-образа (с `bash`, `git`, `python3` + PyYAML, `socat`, `psql`) и предзагруженного образа PostgreSQL внутри Lima VM:
-
-```json
-{
-  "schema": 1,
-  "workflow": ".github/workflows/ci.yml",
-  "tools": {},
-  "worker_image": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-  "service_images": {
-    "postgres@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+jq -n --arg worker "$PG_WORKER_ID" --arg pg "$POSTGRES_PIN" '{
+  schema: 1,
+  workflow: ".github/workflows/ci.yml",
+  tools: {},
+  worker_image: $worker,
+  service_images: {
+    "postgres@sha256:a58e0deb74f7f4e9241cabc21dc18b9ba9d1e6d311fe099edbfd52fc8692c811": $pg
   },
-  "resource_label": "ci.local-owner",
-  "repository": "example/pg-demo",
-  "guest_docker": false,
-  "cache": "",
-  "reuse": ["pg-tests"]
-}
+  resource_label: "ci.local-owner",
+  repository: "example/pg-demo",
+  guest_docker: false,
+  cache: "lirci-pg-demo-cache",
+  reuse: ["pg-tests"]
+}' > scripts/ci-local/lirci.json
 ```
 
-Зафиксируйте базовый проверенный коммит (`launcher`) и коммит-кандидат:
+Зафиксируйте базовый проверенный коммит (`base`) и коммит-кандидат (`head`):
 
 ```sh
 git init -b main
@@ -161,25 +182,21 @@ git commit -m "docs: candidate commit"
 head=$(git rev-parse HEAD)
 ```
 
-## 2. Генерация полной валидной политики schema 2 и `candidate.json`
+## 3. Генерация полной валидной политики schema 2 и `candidate.json`
 
-Валидатор политики LIRCI проверяет полную схему (`POLICY_SCHEMA`): `repository`, `workflow`, `compat`, `execution`, `required_jobs`, `protected_paths`, `max_age_seconds` и `resume`. Каждый путь из `resume.inputs` обязан присутствовать в `protected_paths`.
+Валидатор политики LIRCI проверяет полную схему schema 2 (`POLICY_SCHEMA`). Каждый путь из `resume.inputs` обязан присутствовать в `protected_paths`. Job `package` включён в `required_jobs`, но **намеренно исключён** из `resume.inputs`, чтобы упаковка всегда выполнялась заново после всех четырёх шардов.
 
-Job `package` включён в `required_jobs`, но **намеренно исключён** из `resume.inputs`, чтобы упаковка всегда выполнялась заново после прохождения всех четырёх шардов.
-
-Сгенерируйте оба файла прямо из `lirci compat plan` и `lirci doctor --json` в приватный каталог `mode 0700` вне репозитория:
+> **Важно для продакшена:** в реальных проектах **не читайте** мутабельные флаги управления тестами из общего `/cache` внутри jobs, допущенных в `resume.inputs`. Здесь `/cache/fail-shard-03` используется исключительно для воспроизведения контролируемого транзиентного сбоя в синтетическом демо.
 
 ```sh
 umask 077
 control=$(mktemp -d)
 mkdir -m 700 "$control/state"
-export LIMA_DIR="$HOME/.config/pg-demo-ci/lima"
 
 plan_json=$(lirci --lima-home "$LIMA_DIR" compat plan \
   --repo . --head "$head" --base "$base" --launcher "$base" \
   --adapter scripts/ci-local/lirci.json --event pull_request --base-ref main)
 
-# Считайте проверенный backend_sha256 из работающей Lima VM
 backend_sha=$(lirci --lima-home "$LIMA_DIR" doctor --json | jq -er .backend_sha256)
 shard_sha=$(shasum -a 256 scripts/ci/run-pg-shard.sh | awk '{print $1}')
 pkg_sha=$(shasum -a 256 scripts/ci/package-artifact.sh | awk '{print $1}')
@@ -232,17 +249,56 @@ jq -n \
   }' > "$control/candidate.json"
 ```
 
-Проверьте политику и план сразу через `attest preflight` (добавьте `--offline`, если хотите проверить схему политики и плана до запуска VM):
+## 4. Включаем сбой в `/cache`, запускаем попытку 1 и снимаем маркер
+
+Создаём `/cache/fail-shard-03` внутри Docker-тома `lirci-pg-demo-cache`, чтобы worker шарда `03` увидел его во время выполнения, прогоняем попытку 1 (`attest run`) и затем удаляем маркер:
+
+```sh
+# 1. Включаем контролируемый сбой в Docker named volume, смонтированном в /cache
+LIMA_HOME="$LIMA_DIR" limactl shell --workdir=/tmp local-ci-v01 -- \
+  sudo -n docker --host unix:///run/docker.sock run --rm \
+  -v lirci-pg-demo-cache:/cache "$PG_WORKER_ID" \
+  touch /cache/fail-shard-03
+
+# 2. Попытка 1: шард 03 падает, 01/02/04 проходят в реальном Postgres, package заблокирован
+run_exit=0
+lirci --lima-home "$LIMA_DIR" attest run \
+  --repo . \
+  --policy "$control/policy.json" \
+  --candidate "$control/candidate.json" \
+  --state "$control/state" \
+  --trusted-code --parallel 2 > "$control/attempt1.json" || run_exit=$?
+
+test "$run_exit" -eq 1
+parent_sha=$(jq -er .receipt_sha256 "$control/attempt1.json")
+
+# 3. Удаляем маркер сбоя из /cache перед возобновлением
+LIMA_HOME="$LIMA_DIR" limactl shell --workdir=/tmp local-ci-v01 -- \
+  sudo -n docker --host unix:///run/docker.sock run --rm \
+  -v lirci-pg-demo-cache:/cache "$PG_WORKER_ID" \
+  rm -f /cache/fail-shard-03
+```
+
+Благодаря `fail-fast: false` попытка 1 запечатывает полную квитанцию частичного отказа (exit `1`):
+- `pg-tests--01`, `pg-tests--02`, `pg-tests--04` — **`pass`** (`code: 0`, SQL выполнен в свежих контейнерах PostgreSQL).
+- `pg-tests--03` — **`fail`** (шаг вернул exit `42`, увидев `/cache/fail-shard-03`).
+- `package` — **`blocked`** (`code: null`, не стартовал из-за `needs: [pg-tests]`).
+- Все эфемерные контейнеры PostgreSQL и внутренние Docker-сети удаляются до запечатывания.
+
+## 5. Read-only `attest preflight --parent` перед возобновлением
+
+Сверяем прогноз до запуска контейнеров. Preflight работает в режиме **advisory** (`"advisory_only": true`): открывает `intents.sqlite3` только на чтение (`PRAGMA query_only = ON`), не создаёт `-wal`/`-shm` и не расходует RunIntent:
 
 ```sh
 lirci --lima-home "$LIMA_DIR" attest preflight \
   --repo . \
   --policy "$control/policy.json" \
   --candidate "$control/candidate.json" \
-  --state "$control/state"
+  --state "$control/state" \
+  --parent "$parent_sha"
 ```
 
-Фактический вывод `attest preflight` (проверен на LIRCI v0.7.0 на этой фикстуре):
+Фактический фрагмент вывода `attest preflight --parent` из нативного прогона этой фикстуры на LIRCI v0.7.0 (конкретные хэши при вашем запуске будут другими):
 
 ```json
 {
@@ -272,57 +328,16 @@ lirci --lima-home "$LIMA_DIR" attest preflight \
       "pg-tests--04"
     ],
     "unconfigured_adapter_jobs": []
-  }
-}
-```
-
-## 3. Первая попытка: шард `03` падает, `01`/`02`/`04` проходят, `package` заблокирован
-
-При сбое `pg-tests--03` (код `42`) флаг `fail-fast: false` позволяет остальным трём шардам завершиться, и LIRCI запечатывает полную квитанцию частичного отказа (exit `1`):
-
-```sh
-run_exit=0
-lirci --lima-home "$LIMA_DIR" attest run \
-  --repo . \
-  --policy "$control/policy.json" \
-  --candidate "$control/candidate.json" \
-  --state "$control/state" \
-  --trusted-code --parallel 2 > "$control/attempt1.json" || run_exit=$?
-
-test "$run_exit" -eq 1
-parent_sha=$(jq -er .receipt_sha256 "$control/attempt1.json")
-```
-
-В результате:
-- `pg-tests--01`, `pg-tests--02`, `pg-tests--04` — **`pass`** (логи и метаданные запечатаны в `intents.sqlite3`).
-- `pg-tests--03` — **`fail`** (exit `42`).
-- `package` — **`blocked`** (не стартовал из-за `needs: [pg-tests]`).
-- Все эфемерные контейнеры PostgreSQL и внутренние Docker-сети удалены до запечатывания.
-
-## 4. Read-only `attest preflight --parent` перед возобновлением
-
-До запуска `resume` проверяем прогноз через `lirci attest preflight --parent "$parent_sha"`. Команда работает в режиме **advisory** (`"advisory_only": true`): открывает `intents.sqlite3` только на чтение (`PRAGMA query_only = ON`), не создаёт `-wal`/`-shm` и не расходует RunIntent:
-
-```sh
-lirci --lima-home "$LIMA_DIR" attest preflight \
-  --repo . \
-  --policy "$control/policy.json" \
-  --candidate "$control/candidate.json" \
-  --state "$control/state" \
-  --parent "$parent_sha"
-```
-
-Ожидаемый блок `parent` в ответе preflight (по контракту schema 2 в LIRCI v0.7.0):
-
-```json
-{
-  "schema": 2,
-  "advisory_only": true,
-  "ready": true,
-  "blockers": [],
-  "warnings": [],
+  },
+  "vm": {
+    "checked": true,
+    "backend_sha256_match": true,
+    "host_loopback": false,
+    "amd64_binfmt": "rosetta",
+    "generation_closed": false
+  },
   "parent": {
-    "requested": "<parent_sha>",
+    "requested": "bb0289a72f7ac2fdedbd13868f012fbbc05288641ea61cc77e861c4e403eb106",
     "status": "compatible",
     "reason": null,
     "reusable_jobs": [
@@ -338,11 +353,9 @@ lirci --lima-home "$LIMA_DIR" attest preflight \
 }
 ```
 
-Ещё до старта контейнеров видно, что 3 шарда переиспользуются, а заново выполнятся ровно 2 job: `pg-tests--03` и ранее заблокированный `package`.
+## 6. Возобновление на том же SHA и верификация решения `eligible`
 
-## 5. Возобновление на том же SHA и верификация решения
-
-После устранения транзиентной причины сбоя (на том же commit SHA и в том же поколении VM) запускаем `attest resume` и `attest verify`:
+Запускаем `attest resume --parent "$parent_sha"` и проверяем решение через `attest verify`:
 
 ```sh
 lirci --lima-home "$LIMA_DIR" attest resume \
@@ -363,34 +376,34 @@ lirci --lima-home "$LIMA_DIR" attest verify \
   --request "$req_id"
 ```
 
-Ключевые поля решения `attest verify` (контракт schema 2 в LIRCI v0.7.0):
+Фактический фрагмент решения `attest verify` из нативного прогона этой фикстуры на LIRCI v0.7.0:
 
 ```json
 {
   "schema": 2,
   "decision": "eligible",
   "failed_jobs": [],
-  "request_id": "<req_id>",
-  "receipt_sha256": "<attempt2_receipt_sha>",
+  "request_id": "7a07bbbfbe3c4283bd9bf201eac79b86",
+  "receipt_sha256": "7824ffbf62d8ed8cf1ff394c240e5c4640a14dcba2566c3bba172b203fd4ab83",
   "provenance": {
-    "attempt": "<attempt_id>",
     "mode": "resume",
-    "parent_receipt_sha256": "<parent_sha>",
+    "attempt": "368f198f5f1f48c09146e9f09328d4d9",
+    "parent_receipt_sha256": "bb0289a72f7ac2fdedbd13868f012fbbc05288641ea61cc77e861c4e403eb106",
+    "executed": [
+      "package",
+      "pg-tests--03"
+    ],
     "reused": [
       "pg-tests--01",
       "pg-tests--02",
       "pg-tests--04"
-    ],
-    "executed": [
-      "pg-tests--03",
-      "package"
     ]
   }
 }
 ```
 
-- **Свежая БД при повторе:** `pg-tests--03` получает абсолютно новый контейнер PostgreSQL и новую внутреннюю Docker-сеть — никакого наследования мутабельных данных из 1-й попытки.
+- **Свежая БД при повторе:** `pg-tests--03` получает абсолютно новый контейнер PostgreSQL и новую внутреннюю Docker-сеть — без наследования данных из 1-й попытки.
 - **Заблокированная упаковка выполняется заново:** после прохождения шарда `03` job `package` собирает итоговый артефакт.
-- **1:1 паритет с preflight:** `provenance.reused` и `provenance.executed` точно совпадают с прогнозом `attest preflight`.
+- **1:1 паритет с preflight:** `provenance.reused` и `provenance.executed` точно совпадают с прогнозом `attest preflight`, в VM остаётся `0` лишних контейнеров.
 
 > **Важная граница:** Attested Resume работает в рамках **совместимого commit SHA и идентичности исполнения**. Если исправление шарда `03` потребовало правки кода и нового коммита — нужен свежий `attest run` (а на этапе отладки — быстрый выборочный `lirci compat run --job pg-tests`).

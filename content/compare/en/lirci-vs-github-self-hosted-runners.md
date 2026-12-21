@@ -83,9 +83,11 @@ On a shared team server in a VPC, running `actions/runner` inside Kubernetes wit
 LIRCI packages that hardened Linux VM lifecycle into a single command:
 
 ```sh
+export LIMA_DIR="$HOME/.config/my-project-ci/lima"
 export CANONICAL_FINGERPRINT="REPLACE_WITH_VERIFIED_40_HEX_FINGERPRINT"
+mkdir -p -m 700 "$(dirname "$LIMA_DIR")"
 
-lirci --lima-home "$HOME/.config/my-project-ci/lima" vm init \
+lirci --lima-home "$LIMA_DIR" vm init \
   --profile rosetta \
   --from-ubuntu-sums /path/to/SHA256SUMS \
   --verify-gpg /path/to/SHA256SUMS.gpg \

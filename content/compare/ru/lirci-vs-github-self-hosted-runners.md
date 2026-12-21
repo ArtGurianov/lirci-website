@@ -81,9 +81,11 @@ sources:
 Поднять эфемерные Linux VM для `actions/runner` на рабочем MacBook — отдельный инфраструктурный проект. В LIRCI v0.7.0 это сведено к одной воспроизводимой команде с пиннованной проверкой GPG-подписи Canonical:
 
 ```sh
+export LIMA_DIR="$HOME/.config/my-project-ci/lima"
 export CANONICAL_FINGERPRINT="REPLACE_WITH_VERIFIED_40_HEX_FINGERPRINT"
+mkdir -p -m 700 "$(dirname "$LIMA_DIR")"
 
-lirci --lima-home "$HOME/.config/my-project-ci/lima" vm init \
+lirci --lima-home "$LIMA_DIR" vm init \
   --profile rosetta \
   --from-ubuntu-sums /path/to/SHA256SUMS \
   --verify-gpg /path/to/SHA256SUMS.gpg \
