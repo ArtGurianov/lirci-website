@@ -46,6 +46,30 @@ export async function Footer() {
               </li>
               <li>
                 <Link
+                  href="/compare/lirci-vs-act"
+                  className="hover:text-foreground transition-colors"
+                >
+                  LIRCI vs nektos/act
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/compare/lirci-vs-github-actions"
+                  className="hover:text-foreground transition-colors"
+                >
+                  LIRCI vs GitHub Actions
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/compare/lirci-vs-dagger"
+                  className="hover:text-foreground transition-colors"
+                >
+                  LIRCI vs Dagger
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/changelog"
                   className="hover:text-foreground transition-colors"
                 >
@@ -82,6 +106,14 @@ export async function Footer() {
                   className="hover:text-foreground transition-colors"
                 >
                   Attested Resume
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/docs/mcp-server"
+                  className="hover:text-foreground transition-colors"
+                >
+                  MCP Server
                 </Link>
               </li>
               <li>

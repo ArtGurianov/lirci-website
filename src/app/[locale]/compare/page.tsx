@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { CompetitorTable } from "@/components/competitor-table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { getAllComparisonMetas } from "@/lib/compare-articles";
 import { buildPageMetadata, SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({
@@ -36,6 +37,7 @@ export default async function ComparePage({
   const cmp = await getTranslations({ locale, namespace: "comparison" });
 
   const isRu = typedLocale === "ru";
+  const comparisonGuides = getAllComparisonMetas(typedLocale);
 
   const chooseLirci = isRu
     ? [
@@ -104,6 +106,55 @@ export default async function ComparePage({
         <div className="mt-10">
           <CompetitorTable showLimits />
         </div>
+
+        {/* Dedicated Deep-Dive Comparison Articles */}
+        <section className="mt-16 border-t border-border pt-12">
+          <div className="max-w-3xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-signal-amber">
+              {isRu ? "ДЕТАЛЬНЫЕ РАЗБОРЫ (1-НА-1)" : "HEAD-TO-HEAD GUIDES"}
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
+              {isRu
+                ? "Подробные сравнительные статьи с конкурентами"
+                : "Deep-dive comparison articles"}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {isRu
+                ? "Отдельные технические разборы архитектуры, компромиссов и границ применимости против каждого популярного инструмента."
+                : "Dedicated engineering breakdowns of architecture, workflow trade-offs, and honest boundaries against each alternative."}
+            </p>
+          </div>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {comparisonGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/compare/${guide.slug}`}
+                className="group flex flex-col justify-between rounded-lg border border-border bg-card p-5 transition-colors hover:border-signal-amber/40"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
+                      {guide.competitorCategory}
+                    </span>
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {guide.readingTime}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 font-display text-base font-semibold text-foreground transition-colors group-hover:text-signal-amber">
+                    {guide.headline}
+                  </h3>
+                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
+                    {guide.description}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs text-signal-amber">
+                  {isRu ? "Открыть разбор" : "Read full guide"}
+                  <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         <div className="mt-12 grid gap-5 md:grid-cols-2">
           <div className="rounded-lg border border-signal-emerald/30 bg-card p-6">

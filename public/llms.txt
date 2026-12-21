@@ -22,6 +22,12 @@ Four complementary capabilities in one Apache-2.0 engine:
 - [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, Traditional Caching vs. Attested Resume diagram, interactive 25-job ledger, measured reuse scenarios, roadmap, and FAQ.
 - [Overview (RU)](https://lirci.artgurianov.com/ru): Russian version of the presentation page.
 - [Capability Comparison (EN)](https://lirci.artgurianov.com/en/compare): 8-axis built-in capability matrix (LIRCI vs nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger) plus full 2026 landscape & pricing.
+- [LIRCI vs nektos/act](https://lirci.artgurianov.com/en/compare/lirci-vs-act): Managed per-project Lima VM & Attested Resume vs host Docker & mutable `--reuse`.
+- [LIRCI vs GitHub Actions Cloud](https://lirci.artgurianov.com/en/compare/lirci-vs-github-actions): Local Apple Silicon compute & MCP vs hosted cloud minutes and push-wait loops.
+- [LIRCI vs GitHub Self-Hosted Runners](https://lirci.artgurianov.com/en/compare/lirci-vs-github-self-hosted-runners): Zero-push local Linux VM & offline provenance vs GitHub control-plane runners.
+- [LIRCI vs Dagger](https://lirci.artgurianov.com/en/compare/lirci-vs-dagger): Existing GitHub Actions YAML & offline Attested Resume vs programmable BuildKit SDKs.
+- [LIRCI vs Earthly](https://lirci.artgurianov.com/en/compare/lirci-vs-earthly): Actively maintained Apache-2.0 Apple Silicon alternative after Earthly's archival.
+- [LIRCI vs RunsOn, Blacksmith & Depot](https://lirci.artgurianov.com/en/compare/lirci-vs-runs-on-blacksmith-depot): Zero-push $0 local Apple Silicon CI & MCP vs faster cloud GitHub runners.
 - [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.7.0.
 - [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation (with brew trust), guided `lirci vm init --verify-gpg --gpg-fingerprint`, persistent Rosetta setup, and controlled fault/resume walkthrough.
 - [MCP Server for AI Agents](https://lirci.artgurianov.com/en/docs/mcp-server): Stdlib MCP server (`lirci mcp`), fail-closed operator allowlists, secret scrubbing, and client configuration.

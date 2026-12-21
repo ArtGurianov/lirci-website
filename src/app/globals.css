@@ -119,6 +119,175 @@
   background: #08090a;
 }
 
+/* Precision editorial prose for Markdown comparison articles */
+.lirci-prose {
+  color: #b7bec7;
+  font-size: 0.975rem;
+  line-height: 1.75;
+}
+
+.lirci-prose > :first-child {
+  margin-top: 0;
+}
+
+.lirci-prose h2 {
+  font-family: var(--font-display);
+  color: var(--foreground);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 6rem;
+}
+
+.lirci-prose h3 {
+  font-family: var(--font-display);
+  color: var(--foreground);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-top: 1.75rem;
+  margin-bottom: 0.65rem;
+  scroll-margin-top: 6rem;
+}
+
+.lirci-prose p {
+  margin-top: 0.9rem;
+  margin-bottom: 0.9rem;
+}
+
+.lirci-prose strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.lirci-prose a {
+  color: var(--color-signal-amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(245, 165, 36, 0.4);
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.lirci-prose a:hover {
+  color: #ffc259;
+  text-decoration-color: rgba(245, 165, 36, 0.9);
+}
+
+.lirci-prose ul,
+.lirci-prose ol {
+  margin-top: 0.85rem;
+  margin-bottom: 1rem;
+  padding-left: 1.35rem;
+}
+
+.lirci-prose ul {
+  list-style-type: disc;
+}
+
+.lirci-prose ol {
+  list-style-type: decimal;
+}
+
+.lirci-prose li {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.lirci-prose li::marker {
+  color: var(--color-signal-amber);
+}
+
+.lirci-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  color: #f2efe9;
+  background-color: #13161a;
+  border: 1px solid #22272e;
+  border-radius: 0.25rem;
+  padding: 0.12rem 0.36rem;
+}
+
+.lirci-prose pre {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  background-color: #0b0d10;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.15rem;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.lirci-prose pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #e5e2dc;
+  font-size: inherit;
+}
+
+.lirci-prose blockquote {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-left: 2px solid var(--color-signal-amber);
+  background: rgba(245, 165, 36, 0.05);
+  padding: 0.85rem 1.15rem;
+  border-radius: 0 0.375rem 0.375rem 0;
+  color: #dad6ce;
+}
+
+.lirci-prose blockquote p {
+  margin: 0;
+}
+
+.lirci-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.35rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background-color: #0c0e11;
+}
+
+.lirci-prose thead {
+  background-color: #111419;
+  border-bottom: 1px solid var(--border);
+}
+
+.lirci-prose th {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--foreground);
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  white-space: nowrap;
+}
+
+.lirci-prose td {
+  padding: 0.7rem 0.9rem;
+  border-top: 1px solid rgba(30, 34, 39, 0.8);
+  vertical-align: top;
+  color: #c5cbd3;
+}
+
+.lirci-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
 ::-webkit-scrollbar-thumb {
   background: #23282f;
   border-radius: 4px;
