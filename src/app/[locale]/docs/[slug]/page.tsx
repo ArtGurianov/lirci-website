@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Scale } from "lucide-react";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { DOC_PAGES, getDocBySlug } from "@/data/docs";
 import { CodeBlock } from "@/components/code-block";
 import { Badge } from "@/components/ui/badge";
+import { getAllComparisonMetas } from "@/lib/compare-articles";
+import {
+  DOC_RELATED_COMPARISONS,
+  DOC_RELATED_GUIDES,
+} from "@/lib/contextual-links";
+import { getAllGuideMetas } from "@/lib/guides";
 import {
   buildPageMetadata,
   GITHUB_URL,
   LIRCI_VERSION,
+  serializeJsonLd,
+  SITE_UPDATED_AT,
   SITE_URL,
 } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -58,15 +66,29 @@ export default async function DocDetailPage({
   }
 
   const t = await getTranslations({ locale, namespace: "docs" });
+  const isRu = typedLocale === "ru";
   const index = DOC_PAGES.findIndex((p) => p.slug === slug);
   const prev = index > 0 ? DOC_PAGES[index - 1] : null;
   const next = index < DOC_PAGES.length - 1 ? DOC_PAGES[index + 1] : null;
+
+  const relatedGuideSlugs = DOC_RELATED_GUIDES[slug] ?? [];
+  const allGuides = getAllGuideMetas(typedLocale);
+  const relatedGuides = relatedGuideSlugs
+    .map((s) => allGuides.find((g) => g.slug === s))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const relatedCompareSlugs = DOC_RELATED_COMPARISONS[slug] ?? [];
+  const allComparisons = getAllComparisonMetas(typedLocale);
+  const relatedComparisons = relatedCompareSlugs
+    .map((s) => allComparisons.find((c) => c.slug === s))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     headline: page.title[typedLocale],
     description: page.description[typedLocale],
+    dateModified: SITE_UPDATED_AT.toISOString().slice(0, 10),
     url: `${SITE_URL}/${typedLocale}/docs/${slug}`,
     inLanguage: typedLocale,
     version: LIRCI_VERSION,
@@ -110,11 +132,11 @@ export default async function DocDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
 
       <article className="min-w-0">
@@ -228,6 +250,48 @@ export default async function DocDetailPage({
             </section>
           ))}
         </div>
+
+        {(relatedGuides.length > 0 || relatedComparisons.length > 0) && (
+          <section className="mt-12 rounded-lg border border-border bg-card p-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-signal-amber">
+              {isRu
+                ? "Практические гайды и сравнения по теме"
+                : "Related Practical Guides & Comparisons"}
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {relatedGuides.map((guide) => (
+                <Link
+                  key={guide.slug}
+                  href={`/guides/${guide.slug}`}
+                  className="group rounded-md border border-border bg-[#060708] p-3.5 transition-colors hover:border-signal-amber/50"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-signal-amber">
+                    <BookOpen className="size-3" />
+                    {isRu ? "Гайд" : "Guide"} · {guide.category}
+                  </span>
+                  <span className="mt-1.5 block font-display text-sm font-semibold text-foreground transition-colors group-hover:text-signal-amber">
+                    {guide.headline}
+                  </span>
+                </Link>
+              ))}
+              {relatedComparisons.map((cmp) => (
+                <Link
+                  key={cmp.slug}
+                  href={`/compare/${cmp.slug}`}
+                  className="group rounded-md border border-border bg-[#060708] p-3.5 transition-colors hover:border-signal-amber/50"
+                >
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
+                    <Scale className="size-3" />
+                    {isRu ? "Сравнение" : "Comparison"}
+                  </span>
+                  <span className="mt-1.5 block font-display text-sm font-semibold text-foreground transition-colors group-hover:text-signal-amber">
+                    {cmp.headline}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mt-12 border-t border-border pt-6">
           <a

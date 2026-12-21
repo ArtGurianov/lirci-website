@@ -17,10 +17,12 @@ LIRCI is an open-source, agent-native local CI runner with verifiable job reuse,
    - Read-only and fail-closed by default: exposes `lirci_doctor`, `lirci_config_show`, `lirci_compat_plan`, `lirci_compat_inspect`, `lirci_job_log`, and advisory `lirci_attest_preflight`.
    - Opt-in diagnostic execution (`lirci_compat_run`, `lirci_compat_resume`) requires `--allow-execution` plus explicit `--allowed-repo`/`--default-repo` and `--allowed-root` allowlists.
    - FD-anchored `O_DIRECTORY | O_NOFOLLOW` path checks refuse traversal (`..`), symlinks, and paths inside `--lima-home`. Best-effort regex scrubbing masks common token and PEM patterns across all MCP responses and errors.
+   - Client setup supported natively in Claude Code (`.mcp.json` / `claude mcp add`), Codex (`codex mcp add` / `~/.codex/config.toml`), and OpenCode (`opencode.json` under `mcp.servers.<name>` with `type: "local"`).
    - Attestation mutation (`attest run/resume/verify`) and status publishing (`publish-check`) are intentionally excluded from MCP.
 
 2. Guided VM Onboarding & Dedicated Lima Isolation (`lirci vm init`, `lirci vm status`):
    - Plain-mode ARM64 Ubuntu 24.04 VM managed by Lima 2.3+ (`networkOpts.hostLoopback: false`, no project or home mounts, no SSH agent forwarding, no host Docker socket).
+   - Create the parent directory first (`mkdir -p -m 700 "$(dirname "$LIMA_DIR")"`), then run `lirci --lima-home "$LIMA_DIR" vm init --verify-gpg ... --gpg-fingerprint "$CANONICAL_FINGERPRINT" --start`.
    - Packaged VM templates ship inside the wheel; `lirci vm init` supports pinned detached GPG verification (`--verify-gpg` + `--gpg-fingerprint` + optional isolated `--gpg-keyring`) and refuses to overwrite existing VMs (`VM_HOME_EXISTS`).
    - Persistent Rosetta profile mounts Apple's read-only runtime via `/etc/fstab` and persists `/etc/binfmt.d/rosetta.conf` across VM reboots; `lirci doctor --json` reports `amd64_binfmt` (`"rosetta"` or `"qemu"`) while preserving `backend_sha256` compatibility with unchanged v0.6.0 VMs.
 
@@ -31,10 +33,22 @@ LIRCI is an open-source, agent-native local CI runner with verifiable job reuse,
 4. Read-Only `attest preflight` & Attested Resume (Schema 2):
    - `lirci attest preflight [--parent SHA256] [--offline]` returns an advisory forecast (`advisory_only: true`) of `reusable_jobs` vs `execute_jobs`, warns on `EMPTY_RESUME_INPUTS` / `PARTIAL_RESUME_INPUTS`, validates live VM generation, and opens `intents.sqlite3` read-only with `PRAGMA query_only = ON` (zero filesystem or authorization side effects).
    - Operator-owned SQLite ledger stores canonical JSON receipts and content-addressed job logs, enforcing exact commit SHA, base SHA, workflow digest, plan digest, runner digest, backend fingerprint, VM recovery generation, `max_depth`, `max_job_age_seconds`, and explicit `resume.inputs` allowlists.
+   - After a code fix creates a new commit SHA, run a fresh selective `compat run` (or fresh `attest run`); `resume` operates on a compatible commit SHA and execution identity, reusing eligible passing jobs and executing remaining required jobs (failed jobs and previously blocked dependents).
 
 5. Ephemeral Test Services, Resource Cache & Provider Independence:
    - Digest-pinned PostgreSQL, Redis, or MongoDB containers per matrix case in internal guest Docker networks; `lirci cache warm` preloads pinned images and Playwright toolchains from `lirci.resources.yml`.
    - Local execution and offline policy verification require no Git hosting account; `lirci publish-check` optionally publishes Advisory results to GitHub Checks, GitLab.com, and Bitbucket Cloud.
+
+## Practical Guides & Comparisons (EN & RU)
+
+- Practical Guides (`/en/guides`, `/ru/guides`):
+  - `resume-postgresql-ci-shards`: Native-verified 4-shard PostgreSQL (`pg-tests--01`..`pg-tests--04`) + `package` workflow showing controlled shard 03 failure, `attest preflight --parent`, 3 reused shards, fresh PostgreSQL retry, and `eligible` verification.
+  - `run-github-actions-locally-apple-silicon`: Clean-machine guide from Homebrew + GPG-verified `vm init` to building a minimal Alpine worker and running selective `--job api-tests` without `git push`.
+  - `lima-rosetta-exec-format-error`: Root cause and persistent fix for `LIMA_ROSETTA_BINFMT_DISABLED` / AMD64 `exec format error` after Lima VM reboots.
+  - `connect-codex-claude-code-local-ci-mcp`: Native MCP configs for Claude Code, Codex, and OpenCode with operator allowlists and both real agent loops (`run` vs `resume`).
+  - `why-resume-reused-nothing`: Diagnostic table of all 6 reuse invalidation reasons plus comparison of image cache, build cache, and policy-verified job reuse.
+- Competitor Comparisons (`/en/compare`, `/ru/compare`):
+  - `lirci-vs-act`, `lirci-vs-github-actions`, `lirci-vs-github-self-hosted-runners`, `lirci-vs-dagger`, `lirci-vs-earthly`, `lirci-vs-runs-on-blacksmith-depot`.
 
 ## Explicit Limitations (v0.7.0)
 

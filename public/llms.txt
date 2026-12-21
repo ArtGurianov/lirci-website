@@ -17,17 +17,30 @@ Four complementary capabilities in one Apache-2.0 engine:
 3. Policy-verified resume (Attested Resume schema 2 with SQLite provenance ledger + read-only `lirci attest preflight`)
 4. Provider independence (no Git hosting account required; optional Advisory publishing to GitHub, GitLab.com, and Bitbucket Cloud)
 
-## Key Pages
+## Practical Engineering Guides (EN & RU)
 
-- [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, Traditional Caching vs. Attested Resume diagram, interactive 25-job ledger, measured reuse scenarios, roadmap, and FAQ.
-- [Overview (RU)](https://lirci.artgurianov.com/ru): Russian version of the presentation page.
-- [Capability Comparison (EN)](https://lirci.artgurianov.com/en/compare): 8-axis built-in capability matrix (LIRCI vs nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger) plus full 2026 landscape & pricing.
+- [Practical Guides Hub (EN)](https://lirci.artgurianov.com/en/guides): Native-verified walkthroughs and troubleshooting guides for Apple Silicon local CI, PostgreSQL sharding, Rosetta binfmt, MCP agents, and Attested Resume diagnostics.
+- [Practical Guides Hub (RU)](https://lirci.artgurianov.com/ru/guides): Russian versions of all practical guides.
+- [Resume PostgreSQL CI After One Shard Fails](https://lirci.artgurianov.com/en/guides/resume-postgresql-ci-shards): Complete runnable 4-shard PostgreSQL (`pg-tests--01`..`pg-tests--04`) + `package` fixture on LIRCI v0.7.0 — controlled shard 03 failure via `/cache` volume, read-only `attest preflight`, 3 reused shards, fresh PostgreSQL retry, and verified `eligible` decision.
+- [Run GitHub Actions Locally on Apple Silicon](https://lirci.artgurianov.com/en/guides/run-github-actions-locally-apple-silicon): Clean-machine walkthrough from Homebrew install and GPG-verified `lirci vm init` to building a minimal Alpine worker and running selective `--job api-tests` without `git push` or Docker Desktop.
+- [Fix AMD64 `exec format error` After Rebooting Lima](https://lirci.artgurianov.com/en/guides/lima-rosetta-exec-format-error): Diagnose `LIMA_ROSETTA_BINFMT_DISABLED` via `lirci doctor --json`, understand mounted Rosetta vs active `binfmt_misc`, persist `/etc/fstab` and `/etc/binfmt.d/rosetta.conf`, and verify with an AMD64 smoke check.
+- [Connect Codex, Claude Code & OpenCode via MCP](https://lirci.artgurianov.com/en/guides/connect-codex-claude-code-local-ci-mcp): Native client configs (`.mcp.json` / `claude mcp add`, `codex mcp add` / `config.toml`, `opencode.json`) with operator allowlists, plus fresh selective `run` after new commits vs same-SHA `resume`.
+- [Why `resume` Reused Nothing (Preflight Diagnostics)](https://lirci.artgurianov.com/en/guides/why-resume-reused-nothing): Diagnostic matrix of all 6 reuse invalidation triggers (`EMPTY_RESUME_INPUTS`, `PARTIAL_RESUME_INPUTS`, candidate movement, TTL, `LIMA_GENERATION_CLOSED`, upstream rerun, runner upgrade) and how image cache, build cache, and Attested Resume work together.
+
+## Competitor Comparisons
+
+- [Capability Comparison Matrix (EN)](https://lirci.artgurianov.com/en/compare): 8-axis built-in capability matrix (LIRCI vs nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger) plus full 2026 landscape & pricing.
 - [LIRCI vs nektos/act](https://lirci.artgurianov.com/en/compare/lirci-vs-act): Managed per-project Lima VM & Attested Resume vs host Docker & mutable `--reuse`.
 - [LIRCI vs GitHub Actions Cloud](https://lirci.artgurianov.com/en/compare/lirci-vs-github-actions): Local Apple Silicon compute & MCP vs hosted cloud minutes and push-wait loops.
 - [LIRCI vs GitHub Self-Hosted Runners](https://lirci.artgurianov.com/en/compare/lirci-vs-github-self-hosted-runners): Zero-push local Linux VM & offline provenance vs GitHub control-plane runners.
 - [LIRCI vs Dagger](https://lirci.artgurianov.com/en/compare/lirci-vs-dagger): Existing GitHub Actions YAML & offline Attested Resume vs programmable Dagger Engine SDKs.
 - [LIRCI vs Earthly](https://lirci.artgurianov.com/en/compare/lirci-vs-earthly): Actively maintained Apache-2.0 Apple Silicon alternative after Earthly's archival.
 - [LIRCI vs RunsOn, Blacksmith & Depot](https://lirci.artgurianov.com/en/compare/lirci-vs-runs-on-blacksmith-depot): Zero-push $0 local Apple Silicon CI & MCP vs faster cloud GitHub runners.
+
+## Reference Documentation
+
+- [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, Traditional Caching vs. Attested Resume diagram, interactive 25-job ledger, measured reuse scenarios, roadmap, and FAQ.
+- [Overview (RU)](https://lirci.artgurianov.com/ru): Russian version of the presentation page.
 - [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.7.0.
 - [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation (with brew trust), guided `lirci vm init --verify-gpg --gpg-fingerprint`, persistent Rosetta setup, and controlled fault/resume walkthrough.
 - [MCP Server for AI Agents](https://lirci.artgurianov.com/en/docs/mcp-server): Stdlib MCP server (`lirci mcp`), fail-closed operator allowlists, secret scrubbing, and client configuration.

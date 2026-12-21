@@ -9,11 +9,14 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
+  Scale,
 } from "lucide-react";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getAllComparisonMetas } from "@/lib/compare-articles";
+import { GUIDE_RELATED_COMPARISONS } from "@/lib/contextual-links";
 import {
   getAllGuideMetas,
   getAllGuideSlugs,
@@ -76,6 +79,10 @@ export default async function GuideArticlePage({
   const otherGuides = getAllGuideMetas(typedLocale).filter(
     (item) => item.slug !== slug
   );
+  const allComparisons = getAllComparisonMetas(typedLocale);
+  const relatedComparisons = (GUIDE_RELATED_COMPARISONS[slug] ?? [])
+    .map((s) => allComparisons.find((c) => c.slug === s))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
   const pageUrl = `${SITE_URL}/${typedLocale}/guides/${slug}`;
 
   const articleJsonLd = {
@@ -250,6 +257,27 @@ export default async function GuideArticlePage({
                       >
                         <BookOpen className="size-3 shrink-0" />
                         <span>{doc.label}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {relatedComparisons.length > 0 && (
+              <div className="rounded-lg border border-border bg-card p-4">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                  {isRu ? "Сравнения по теме" : "Related comparisons"}
+                </p>
+                <ul className="mt-3 space-y-2 text-xs">
+                  {relatedComparisons.map((cmp) => (
+                    <li key={cmp.slug}>
+                      <Link
+                        href={`/compare/${cmp.slug}`}
+                        className="inline-flex items-start gap-1.5 text-muted-foreground transition-colors hover:text-signal-amber"
+                      >
+                        <Scale className="mt-0.5 size-3 shrink-0" />
+                        <span className="leading-snug">{cmp.headline}</span>
                       </Link>
                     </li>
                   ))}

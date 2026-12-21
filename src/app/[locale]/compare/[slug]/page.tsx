@@ -24,6 +24,8 @@ import {
   getAllComparisonSlugs,
   getComparisonArticle,
 } from "@/lib/compare-articles";
+import { COMPARE_RELATED_GUIDES } from "@/lib/contextual-links";
+import { getAllGuideMetas } from "@/lib/guides";
 import {
   buildPageMetadata,
   GITHUB_URL,
@@ -81,6 +83,10 @@ export default async function ComparisonArticlePage({
   const related = getAllComparisonMetas(typedLocale).filter(
     (item) => item.slug !== slug
   );
+  const allGuides = getAllGuideMetas(typedLocale);
+  const relatedGuides = (COMPARE_RELATED_GUIDES[slug] ?? [])
+    .map((s) => allGuides.find((g) => g.slug === s))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   const pageUrl = `${SITE_URL}/${typedLocale}/compare/${slug}`;
 
@@ -389,6 +395,27 @@ export default async function ComparisonArticlePage({
                 </Button>
               </div>
             </div>
+
+            {relatedGuides.length > 0 && (
+              <div className="rounded-lg border border-border bg-card p-4">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+                  {isRu ? "Практические гайды" : "Practical Guides"}
+                </p>
+                <ul className="mt-3 space-y-2.5 text-xs">
+                  {relatedGuides.map((guide) => (
+                    <li key={guide.slug}>
+                      <Link
+                        href={`/guides/${guide.slug}`}
+                        className="group inline-flex items-start gap-1.5 text-muted-foreground transition-colors hover:text-signal-amber"
+                      >
+                        <BookOpen className="mt-0.5 size-3 shrink-0 text-signal-amber" />
+                        <span className="leading-snug">{guide.headline}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </aside>
         </div>
 
