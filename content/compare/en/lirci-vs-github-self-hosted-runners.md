@@ -83,11 +83,13 @@ On a shared team server in a VPC, running `actions/runner` inside Kubernetes wit
 LIRCI packages that hardened Linux VM lifecycle into a single command:
 
 ```sh
+export CANONICAL_FINGERPRINT="REPLACE_WITH_VERIFIED_40_HEX_FINGERPRINT"
+
 lirci --lima-home "$HOME/.config/my-project-ci/lima" vm init \
   --profile rosetta \
   --from-ubuntu-sums /path/to/SHA256SUMS \
   --verify-gpg /path/to/SHA256SUMS.gpg \
-  --gpg-fingerprint <CANONICAL_40_HEX_FINGERPRINT> \
+  --gpg-fingerprint "$CANONICAL_FINGERPRINT" \
   --release-dir releases/noble/release-YYYYMMDD \
   --start
 ```

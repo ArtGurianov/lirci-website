@@ -62,7 +62,7 @@ Engineers often lump image caching, build caching, and job reuse into one bucket
 | --- | --- | --- | --- | --- |
 | **1. Pinned image & toolchain cache** | `lirci cache warm` (`lirci.resources.yml`) | Eliminates multi-gigabyte OCI image and Playwright browser downloads | Yes | Digests pinned in `lirci.resources.yml` and adapter |
 | **2. Build & dependency cache** | VM-local `adapter.cache` (pnpm/pip/BuildKit layers) | Speeds up `npm ci`, `pip install`, and unchanged Dockerfile layers inside a running job | Yes (best-effort) | No — mutable acceleration cache only |
-| **3. Policy-verified job reuse** | `lirci attest resume` (schema 2 SQLite ledger) | Skips starting containers and running entire verified jobs (`pg-tests--1`, `pg-tests--2`, `pg-tests--4`) | Same compatible commit identity | **Yes** — SHA-256 receipt, policy digest, input allowlist, VM generation, and TTL |
+| **3. Policy-verified job reuse** | `lirci attest resume` (schema 2 SQLite ledger) | Skips starting containers and running entire verified jobs (`pg-tests--01`, `pg-tests--02`, `pg-tests--04`) | Same compatible commit identity | **Yes** — SHA-256 receipt, policy digest, input allowlist, VM generation, and TTL |
 
 ### How they combine on one workflow
 

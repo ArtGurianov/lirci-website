@@ -100,12 +100,15 @@ lirci --version`,
         code: {
           label: "sh · guided VM onboarding (v0.7.0+)",
           language: "sh",
-          snippet: `# Verify Canonical's SHA256SUMS against a pinned GPG fingerprint and start the VM:
+          snippet: `# Export Canonical's verified 40-hex Ubuntu Cloud Image Builder fingerprint first:
+export CANONICAL_FINGERPRINT="REPLACE_WITH_VERIFIED_40_HEX_FINGERPRINT"
+
+# Verify Canonical's SHA256SUMS against the pinned GPG fingerprint and start the VM:
 lirci vm init \\
   --profile rosetta \\
   --from-ubuntu-sums /path/to/SHA256SUMS \\
   --verify-gpg /path/to/SHA256SUMS.gpg \\
-  --gpg-fingerprint <CANONICAL_40_HEX_FINGERPRINT> \\
+  --gpg-fingerprint "$CANONICAL_FINGERPRINT" \\
   --release-dir releases/noble/release-YYYYMMDD \\
   --start
 

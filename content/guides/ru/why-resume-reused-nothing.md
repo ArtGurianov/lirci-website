@@ -62,7 +62,7 @@ lirci --lima-home "$lima_home" attest preflight \
 | --- | --- | --- | --- | --- |
 | **1. Кэш закреплённых образов и тулчейнов** | `lirci cache warm` (`lirci.resources.yml`) | Убирает скачивание гигабайтных OCI-образов и браузеров Playwright | Да | Digest закреплён в `lirci.resources.yml` и адаптере |
 | **2. Кэш сборки и зависимостей** | VM-локальный `adapter.cache` (pnpm/pip/BuildKit слои) | Ускоряет `npm ci`, `pip install` и неизменные слои Dockerfile внутри запускаемой job | Да (best-effort) | Нет — это мутабельный кэш ускорения |
-| **3. Проверяемый reuse jobs** | `lirci attest resume` (SQLite-реестр schema 2) | Полностью пропускает поднятие контейнеров и выполнение проверенных jobs (`pg-tests--1`, `pg-tests--2`, `pg-tests--4`) | На совместимом SHA | **Да** — SHA-256 квитанция, policy digest, allowlist входов, поколение VM и TTL |
+| **3. Проверяемый reuse jobs** | `lirci attest resume` (SQLite-реестр schema 2) | Полностью пропускает поднятие контейнеров и выполнение проверенных jobs (`pg-tests--01`, `pg-tests--02`, `pg-tests--04`) | На совместимом SHA | **Да** — SHA-256 квитанция, policy digest, allowlist входов, поколение VM и TTL |
 
 ### Как они складываются в одном рабочем цикле
 
