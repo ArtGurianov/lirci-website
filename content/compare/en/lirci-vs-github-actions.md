@@ -110,7 +110,7 @@ Instead of having an AI coding agent push speculative commits and wait on remote
 }
 ```
 
-Your coding agent plans a selective subgraph, runs it locally inside Lima, and reads bounded secret-scrubbed failure logs via `lirci_job_log`. After editing code and creating a new commit, the agent runs a fresh selective `lirci_compat_run` on only the affected `--job` subgraph (`compat resume` is bound to an exact commit SHA and refuses mismatched commits with `IDENTITY_MISMATCH`). When a transient network, registry, or flaky-service failure happens on the same SHA, `lirci_compat_resume` retries only the failed job without repeating verified passing shards — while `attest` and `publish-check` stay strictly outside MCP under your operator control.
+Your coding agent plans a selective subgraph, runs it locally inside Lima, and reads bounded secret-scrubbed failure logs via `lirci_job_log`. After editing code and creating a new commit, the agent runs a fresh selective `lirci_compat_run` on only the affected `--job` subgraph (`compat resume` is bound to an exact commit SHA and refuses mismatched commits with `IDENTITY_MISMATCH`). When a transient network, registry, or flaky-service failure happens on the same SHA, `lirci_compat_resume` reuses eligible passing results and runs only the remaining required jobs (such as the failed job and any downstream dependents) — while `attest` and `publish-check` stay strictly outside MCP under your operator control.
 
 ### 4. Keep GitHub Checks without GitHub Actions compute
 When your local attested run passes, `lirci publish-check` verifies the offline decision and posts an Advisory Check Run to GitHub (including GitHub Free private repositories) — or to GitLab.com and Bitbucket Cloud if you move hosts.
