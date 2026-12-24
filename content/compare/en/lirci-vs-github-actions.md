@@ -4,7 +4,7 @@ competitor: "GitHub Actions Cloud"
 competitorCategory: "Hosted Cloud CI"
 title: "LIRCI vs GitHub Actions Cloud: Local Apple Silicon CI vs Hosted Minutes (2026)"
 headline: "LIRCI vs GitHub Actions Cloud"
-description: "Compare LIRCI v0.7.0 with GitHub Actions hosted runners for private repositories and AI-assisted development: compute cost, queue latency, offline Attested Resume, provider lock-in, and untrusted PR security."
+description: "Compare LIRCI v0.8.0 with GitHub Actions hosted runners for private repositories and AI-assisted development: compute cost, queue latency, offline Attested Resume, provider lock-in, and untrusted PR security."
 keywords:
   - "github actions alternative private repository"
   - "reduce github actions cost mac"
@@ -12,7 +12,7 @@ keywords:
   - "run github actions locally without pushing"
   - "local ci for ai coding agents"
 tldr: "Keep GitHub Actions Cloud for untrusted public fork PRs, multi-OS (Windows/Linux/GPU) matrices, and native branch-protection enforcement. Use LIRCI on Apple Silicon when rapid AI-assisted iterations on private repositories burn through hosted minutes and queue time — and publish Advisory checks back to GitHub Free only when ready."
-updatedAt: "2026-12-21"
+updatedAt: "2026-12-24"
 readingTime: "7 min"
 quickFacts:
   - axis: "Where jobs execute"
@@ -61,10 +61,11 @@ Even with included compute allowances on private repositories, running a 15–35
 
 ## Side-by-Side Comparison
 
-| Capability | LIRCI v0.7.0 | GitHub Actions Cloud |
+| Capability | LIRCI v0.8.0 | GitHub Actions Cloud |
 | --- | --- | --- |
 | **Compute & billing** | Your Apple Silicon Mac ($0 cloud minutes) | Metered per minute after plan quota |
 | **Feedback loop** | Local exact-SHA runs + selective `--job` Review without `git push` | Requires `git push` + remote queue + remote log polling |
+| **Pull request batches** | One local diagnostic run on a verified integration candidate | Native merge queue uses synthetic merge-group candidates |
 | **Failed-job recovery** | Local Attested Resume + read-only `attest preflight` | Built-in *Re-run failed jobs* on GitHub |
 | **Offline audit trail** | Content-addressed SHA-256 receipts & SQLite provenance ledger | Hosted logs & run history on GitHub servers |
 | **AI agent loop** | Native stdio MCP server (`lirci mcp`) with bounded redacted logs | Requires API tokens / `gh` polling / remote log scraping |
@@ -120,3 +121,5 @@ When your local attested run passes, `lirci publish-check` verifies the offline 
 Many solo engineers and small teams use both:
 - **LIRCI** for private repositories, heavy PostgreSQL/Playwright/AMD64 suites, and rapid AI-agent verification loops on Apple Silicon ($0 cloud minutes).
 - **GitHub Actions Cloud** for public repositories accepting external PRs, final multi-OS release builds, or teams that require hosted authoritative merge gates.
+
+Read the [batch CI and merge queue comparison](/en/compare/lirci-vs-merge-queues) for GitHub merge groups, GitLab Merge Trains and Mergify batches.

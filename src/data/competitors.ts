@@ -22,6 +22,21 @@ export interface CapabilityAxisRow {
 
 export const CAPABILITY_AXES: CapabilityAxisRow[] = [
   {
+    id: "pr-batch",
+    capability: {
+      en: "PR batch checks",
+      ru: "Пакетная проверка PR",
+    },
+    lirci: {
+      label: { en: "Local review with a PR manifest", ru: "Локальный Review с манифестом PR" },
+      tone: "yes",
+    },
+    act: { label: { en: "Operator assembles the checkout", ru: "Ветку собирает оператор" }, tone: "partial" },
+    ghaCloud: { label: { en: "GitHub merge groups", ru: "Группы GitHub merge queue" }, tone: "yes" },
+    ghaSelfHosted: { label: { en: "Runs GitHub merge-group jobs", ru: "Исполняет jobs GitHub merge group" }, tone: "yes" },
+    dagger: { label: { en: "Caller supplies the source", ru: "Исходники задаёт вызывающий пайплайн" }, tone: "partial" },
+  },
+  {
     id: "local-no-push",
     capability: {
       en: "Local execution without pushing",

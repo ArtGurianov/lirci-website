@@ -9,6 +9,26 @@ export interface ChangelogRelease {
 
 export const CHANGELOG_RELEASES: ChangelogRelease[] = [
   {
+    version: "0.8.0",
+    tag: "v0.8.0",
+    summary: {
+      en: "Local Batch Review verifies an existing integration PR and runs one diagnostic workflow for several trusted GitHub PRs.",
+      ru: "Локальный Batch Review проверяет готовый интеграционный PR и запускает один диагностический workflow для нескольких доверенных GitHub PR.",
+    },
+    highlights: {
+      en: [
+        "Batch plan records exact source and base revisions, PR order, commit mappings and integration trees.",
+        "Batch review runs on the integration SHA and checks GitHub again after execution. Separate Attest remains available for the integration candidate.",
+        "Preserve an already based stack or explicitly squash its last PR while verifying the exact integration parent and final tree.",
+      ],
+      ru: [
+        "Batch plan фиксирует точные исходные SHA, базу, порядок PR, соответствие коммитов и деревья интеграции.",
+        "Batch review запускает проверки на интеграционном SHA и повторно сверяет GitHub после выполнения. Интеграционный кандидат можно отдельно аттестовать.",
+        "Готовый стек можно сохранить целиком либо явно свернуть последний PR с проверкой точного родителя и итогового дерева.",
+      ],
+    },
+  },
+  {
     version: "0.7.0",
     tag: "v0.7.0",
     summary: {

@@ -1,9 +1,11 @@
 export const DOC_RELATED_GUIDES: Record<string, string[]> = {
+  "batch-ci": ["github-pr-batch-ci"],
   "getting-started": [
     "run-github-actions-locally-apple-silicon",
     "lima-rosetta-exec-format-error",
   ],
   workflows: [
+    "github-pr-batch-ci",
     "run-github-actions-locally-apple-silicon",
     "resume-postgresql-ci-shards",
   ],
@@ -31,6 +33,7 @@ export const DOC_RELATED_GUIDES: Record<string, string[]> = {
 };
 
 export const DOC_RELATED_COMPARISONS: Record<string, string[]> = {
+  "batch-ci": ["lirci-vs-merge-queues", "lirci-vs-github-actions"],
   "getting-started": ["lirci-vs-act", "lirci-vs-github-actions"],
   workflows: ["lirci-vs-github-actions", "lirci-vs-act"],
   "attested-resume": ["lirci-vs-dagger", "lirci-vs-github-actions"],
@@ -47,12 +50,14 @@ export const DOC_RELATED_COMPARISONS: Record<string, string[]> = {
 };
 
 export const COMPARE_RELATED_GUIDES: Record<string, string[]> = {
+  "lirci-vs-merge-queues": ["github-pr-batch-ci"],
   "lirci-vs-act": [
     "run-github-actions-locally-apple-silicon",
     "lima-rosetta-exec-format-error",
     "resume-postgresql-ci-shards",
   ],
   "lirci-vs-github-actions": [
+    "github-pr-batch-ci",
     "run-github-actions-locally-apple-silicon",
     "resume-postgresql-ci-shards",
     "connect-codex-claude-code-local-ci-mcp",
@@ -80,6 +85,7 @@ export const COMPARE_RELATED_GUIDES: Record<string, string[]> = {
 };
 
 export const GUIDE_RELATED_COMPARISONS: Record<string, string[]> = {
+  "github-pr-batch-ci": ["lirci-vs-merge-queues", "lirci-vs-github-actions"],
   "resume-postgresql-ci-shards": ["lirci-vs-dagger", "lirci-vs-github-actions"],
   "run-github-actions-locally-apple-silicon": [
     "lirci-vs-act",

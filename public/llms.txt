@@ -1,21 +1,28 @@
-# LIRCI — Agent-Native Local CI with Verifiable Job Reuse
+# LIRCI — Local Batch CI on Apple Silicon
 
-> AI writes faster. CI should keep up. Agent-native local CI for Apple Silicon macOS with a managed per-project Lima Linux VM, stdlib MCP server for AI coding agents, guided VM onboarding, read-only attest preflight, and policy-verified Attested Resume.
+> LIRCI runs one diagnostic workflow for an exact integration PR assembled from several trusted GitHub PRs. It checks the manifest, Git history and current refs, then reports on the combined candidate. Local CI also supports Attested Resume and MCP diagnostics.
 
 - Official Website: https://lirci.artgurianov.com/en
 - Russian Website: https://lirci.artgurianov.com/ru
 - GitHub Repository: https://github.com/ArtGurianov/lirci
 - Homebrew Tap: https://github.com/ArtGurianov/homebrew-tap
-- Latest Version: v0.7.0
+- Latest Version: v0.8.0
 - License: Apache-2.0
 
 ## Positioning
 
-Four complementary capabilities in one Apache-2.0 engine:
+Five complementary capabilities in one Apache-2.0 engine:
 1. Local-first execution (managed per-project Lima Linux VM on Apple Silicon + persistent read-only Rosetta AMD64 binfmt)
 2. Native MCP integration (fail-closed stdlib JSON-RPC 2.0 server `lirci mcp` for Codex, Claude Code, OpenCode, and Cursor)
 3. Policy-verified resume (Attested Resume schema 2 with SQLite provenance ledger + read-only `lirci attest preflight`)
-4. Provider independence (no Git hosting account required; optional Advisory publishing to GitHub, GitLab.com, and Bitbucket Cloud)
+4. Provider independence for local execution (optional Advisory publishing to GitHub, GitLab.com, and Bitbucket Cloud)
+5. GitHub Batch Review (same-repository integration PR, authenticated gh for readback, trusted code only)
+
+## Batch CI
+
+- [Batch CI reference](https://lirci.artgurianov.com/en/docs/batch-ci): `lirci batch plan`, `lirci batch review`, exact membership, history and freshness.
+- [Batch CI guide](https://lirci.artgurianov.com/en/guides/github-pr-batch-ci): end-to-end workflow and labeled estimates.
+- [Comparison with merge queues](https://lirci.artgurianov.com/en/compare/lirci-vs-merge-queues): GitHub, GitLab and Mergify.
 
 ## Practical Engineering Guides (EN & RU)
 
@@ -29,7 +36,7 @@ Four complementary capabilities in one Apache-2.0 engine:
 
 ## Competitor Comparisons
 
-- [Capability Comparison Matrix (EN)](https://lirci.artgurianov.com/en/compare): 8-axis built-in capability matrix (LIRCI vs nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger) plus full 2026 landscape & pricing.
+- [Capability Comparison Matrix (EN)](https://lirci.artgurianov.com/en/compare): Built-in capability matrix (LIRCI vs nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger) plus full 2026 landscape & pricing.
 - [LIRCI vs nektos/act](https://lirci.artgurianov.com/en/compare/lirci-vs-act): Managed per-project Lima VM & Attested Resume vs host Docker & mutable `--reuse`.
 - [LIRCI vs GitHub Actions Cloud](https://lirci.artgurianov.com/en/compare/lirci-vs-github-actions): Local Apple Silicon compute & MCP vs hosted cloud minutes and push-wait loops.
 - [LIRCI vs GitHub Self-Hosted Runners](https://lirci.artgurianov.com/en/compare/lirci-vs-github-self-hosted-runners): Zero-push local Linux VM & offline provenance vs GitHub control-plane runners.
@@ -41,7 +48,7 @@ Four complementary capabilities in one Apache-2.0 engine:
 
 - [Overview (EN)](https://lirci.artgurianov.com/en): Positioning, Traditional Caching vs. Attested Resume diagram, interactive 25-job ledger, measured reuse scenarios, roadmap, and FAQ.
 - [Overview (RU)](https://lirci.artgurianov.com/ru): Russian version of the presentation page.
-- [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.7.0.
+- [Changelog (EN)](https://lirci.artgurianov.com/en/changelog): Release history from v0.2.0 through v0.8.0.
 - [Getting Started](https://lirci.artgurianov.com/en/docs/getting-started): Homebrew installation (with brew trust), guided `lirci vm init --verify-gpg --gpg-fingerprint`, persistent Rosetta setup, and controlled fault/resume walkthrough.
 - [MCP Server for AI Agents](https://lirci.artgurianov.com/en/docs/mcp-server): Stdlib MCP server (`lirci mcp`), fail-closed operator allowlists, secret scrubbing, and client configuration.
 - [Workflows & --job Review](https://lirci.artgurianov.com/en/docs/workflows): Supported GitHub Actions YAML subset, lirci.yml manifests, and repeatable --job selective Review.

@@ -29,6 +29,60 @@ export interface DocPage {
 
 export const DOC_PAGES: DocPage[] = [
   {
+    slug: "batch-ci",
+    order: 0,
+    category: { en: "Batch CI", ru: "Пакетный CI" },
+    title: { en: "GitHub PR Batch CI on Apple Silicon", ru: "Пакетный CI для GitHub PR на Apple Silicon" },
+    description: {
+      en: "Verify and run one local CI workflow for an exact integration PR assembled from several trusted GitHub pull requests.",
+      ru: "Проверьте точный интеграционный PR из нескольких доверенных pull request и запустите для него один локальный CI.",
+    },
+    sections: [
+      {
+        id: "prepare",
+        heading: { en: "Prepare the integration candidate", ru: "Подготовьте интеграционный кандидат" },
+        paragraphs: {
+          en: [
+            "LIRCI v0.8.0 Batch Review requires Git 2.43 or later, authenticated gh with read access to GitHub.com, a dedicated Lima VM and trusted member code. Fetch the complete history of the candidate and member refs.",
+            "Prepare an open same-repository integration PR with its own head SHA. LIRCI accepts verified linear replays, an exact preserved stack with an empty final marker, or the explicit --squash-last form for the final PR of an already based stack. For that squash, the candidate parent must be the exact preceding PR head and the candidate tree must equal the last source PR tree.",
+          ],
+          ru: [
+            "Для Batch Review в LIRCI v0.8.0 нужны Git 2.43 или новее, аутентифицированный gh с правом чтения GitHub.com, выделенная Lima VM и доверенный код участников. Загрузите полную историю кандидата и исходных веток.",
+            "Подготовьте открытый интеграционный PR в том же репозитории с собственным HEAD. LIRCI поддерживает проверяемый линейный перенос, точное сохранение стека с пустым завершающим коммитом и явный --squash-last для последнего PR уже актуального стека. Для такого squash родитель должен совпасть с HEAD предыдущего PR, а дерево — с деревом последнего исходного PR.",
+          ],
+        },
+      },
+      {
+        id: "plan-and-review",
+        heading: { en: "Generate the manifest and run one diagnostic workflow", ru: "Сформируйте манифест и запустите один диагностический workflow" },
+        code: {
+          language: "sh",
+          snippet: `umask 077
+batch_dir=$(mktemp -d)
+lirci batch plan --repo . --github-repo owner/project --integration-pr 42 \\
+  --pr 17 --pr 23 > "$batch_dir/batch.json"
+lirci --lima-home "$lima_home" batch review --repo . \\
+  --batch-file "$batch_dir/batch.json" --launcher "$reviewed_launcher_sha" \\
+  --manifest lirci.yml --trusted-code --out "$batch_dir/receipt" \\
+  > "$batch_dir/review.json"`,
+        },
+        paragraphs: {
+          en: ["Review all code and dependencies before granting --trusted-code. The report binds the receipt to the manifest and gives the diagnostic result and freshness separately. Use batch plan --batch-file to recheck the package when you need a current snapshot. A compatible diagnostic retry can use --resume with a new output directory."],
+          ru: ["Проверьте код и зависимости перед передачей --trusted-code. Отчёт связывает квитанцию с манифестом и отдельно показывает результат диагностики и актуальность. Повторно сверяйте пакет через batch plan --batch-file. Совместимый диагностический повтор поддерживает --resume с новым каталогом результата."],
+        },
+      },
+      {
+        id: "land",
+        heading: { en: "Qualify the integration commit for landing", ru: "Квалифицируйте интеграционный коммит перед посадкой" },
+        paragraphs: {
+          en: ["Batch Review stays diagnostic. Its result belongs to the integration head and base, with source PRs listed as members. Use the project's ordinary full Attest and approval process for that exact candidate before landing. History-sensitive checks run against the resulting candidate history, including intermediate commits."],
+          ru: ["Batch Review даёт диагностику интеграционного HEAD на зафиксированной базе и перечисляет участников. Перед посадкой выполните обычный полный Attest проекта и получите допуск для этого кандидата. Проверки, чувствительные к истории, работают по итоговой истории кандидата, включая промежуточные коммиты."],
+        },
+        links: [{ label: { en: "Upstream Batch Review specification", ru: "Спецификация Batch Review в репозитории" }, href: "https://github.com/ArtGurianov/lirci/blob/v0.8.0/docs/BATCH-REVIEW.md" }],
+      },
+    ],
+  },
+  {
     slug: "getting-started",
     order: 1,
     category: { en: "Quickstart", ru: "Быстрый старт" },
@@ -703,12 +757,14 @@ lirci --lima-home "$project_lima_home" cache warm --profile default`,
           en: [
             "Default read-only tools: lirci_doctor, lirci_config_show, lirci_compat_plan, lirci_compat_inspect, lirci_job_log, and advisory lirci_attest_preflight.",
             "Opt-in diagnostic execution tools: lirci_compat_run and lirci_compat_resume require starting the server with --allow-execution plus explicit --allowed-repo and --allowed-root.",
+            "Use the CLI for batch plan and batch review. The v0.8.0 MCP tool list remains scoped to single-candidate diagnostics and read-only preflight.",
             "Path validation uses FD-anchored O_DIRECTORY | O_NOFOLLOW traversal and refuses path traversal (..), symlinks, and paths inside --lima-home.",
             "Best-effort regex scrubbing masks common token and PEM private-key patterns across all MCP responses and errors (defense-in-depth; never echo production secrets in CI logs).",
           ],
           ru: [
             "Read-only инструменты по умолчанию: lirci_doctor, lirci_config_show, lirci_compat_plan, lirci_compat_inspect, lirci_job_log и advisory lirci_attest_preflight.",
             "Опциональное исполнение: lirci_compat_run и lirci_compat_resume требуют запуска сервера с --allow-execution плюс явными --allowed-repo и --allowed-root.",
+            "Запускайте batch plan и batch review через CLI. MCP в v0.8.0 работает с диагностикой одного кандидата и preflight только для чтения.",
             "Проверка путей выполняется через FD-anchored O_DIRECTORY | O_NOFOLLOW и отклоняет path traversal (..), симлинки и пути внутри --lima-home.",
             "Best-effort маскировка скрывает типичные токены и PEM-ключи во всех ответах и ошибках MCP (defense-in-depth; не печатайте продовые секреты в логах CI).",
           ],

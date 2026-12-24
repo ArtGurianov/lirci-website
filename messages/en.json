@@ -1,15 +1,15 @@
 {
   "meta": {
-    "title": "LIRCI — Agent-Native Local CI with Verifiable Job Reuse",
-    "description": "AI writes faster. CI should keep up. Agent-native local CI for Apple Silicon with managed Lima VMs, stdlib MCP server, and policy-verified Attested Resume.",
-    "compareTitle": "LIRCI vs nektos/act, Dagger, GitHub Actions & Self-Hosted Runners",
-    "compareDescription": "Built-in capability matrix and 2026 feature comparison of LIRCI against nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger, Earthly, and RunsOn/Blacksmith/Depot.",
+    "title": "LIRCI — Batch CI for GitHub Pull Requests on Apple Silicon",
+    "description": "Run one local CI workflow for several trusted GitHub pull requests. Check the exact integration commit and its history, then get one Batch Review report on Apple Silicon.",
+    "compareTitle": "LIRCI vs GitHub Merge Queue, Local Runners and CI Engines",
+    "compareDescription": "Compare local PR batching, GitHub merge queues, hosted runners and CI engines. See where checks run, what they verify and how changes land.",
     "docsTitle": "Documentation — LIRCI",
-    "docsDescription": "Complete LIRCI v0.7.0 documentation: guided Apple Silicon Lima VM onboarding, MCP server for AI agents, Rosetta AMD64 builds, selective --job Review, attest preflight, Attested Resume, and Advisory publishing.",
+    "docsDescription": "LIRCI v0.8.0 reference for Batch Review, Apple Silicon Lima setup, diagnostic and attested workflows, MCP, resume, and advisory publishing.",
     "guidesTitle": "Engineering Guides — LIRCI",
-    "guidesDescription": "Practical walkthroughs for LIRCI v0.7.0 on Apple Silicon: resuming PostgreSQL shards, running GitHub Actions locally without pushing, fixing Rosetta binfmt after VM reboots, MCP agent loops, and preflight diagnostics.",
+    "guidesDescription": "Engineering guides for local GitHub PR batch CI, PostgreSQL shard retries, Rosetta on Lima, MCP agent workflows, and exact-commit CI evidence.",
     "changelogTitle": "Changelog — LIRCI Releases",
-    "changelogDescription": "Release history of LIRCI from v0.2.0 through v0.7.0: stdlib MCP server, guided VM onboarding, attest preflight, selective --job Review, Rosetta AMD64, and Attested Resume."
+    "changelogDescription": "LIRCI releases through v0.8.0, including local Batch Review for GitHub PRs, MCP, guided VM setup, and policy-verified Attested Resume."
   },
   "nav": {
     "overview": "Overview",
@@ -21,20 +21,20 @@
     "starOnGithub": "Star"
   },
   "hero": {
-    "eyebrow": "LOCAL-FIRST · MCP-NATIVE · POLICY-VERIFIED · PROVIDER-INDEPENDENT",
-    "headlineLine1": "AI writes faster.",
-    "headlineLine2": "CI should keep up.",
-    "subhead": "Agent-native local CI with verifiable job reuse. Run Linux CI on Apple Silicon. Let your AI agents diagnose failures and resume pipelines using verified job evidence.",
-    "ctaStart": "Get Started",
+    "eyebrow": "BATCH CI ON APPLE SILICON",
+    "headlineLine1": "Batch your pull requests.",
+    "headlineLine2": "Run local CI once.",
+    "subhead": "Combine related GitHub PRs into one integration candidate. Verify its exact contents and history, then run your supported Linux CI workflow in a dedicated Lima VM on your Mac.",
+    "ctaStart": "Use Batch Review",
     "ctaGithub": "Star on GitHub",
     "ctaCompare": "Compare Capabilities",
     "installLabel": "INSTALL ON APPLE SILICON VIA HOMEBREW",
     "copied": "Copied",
     "copy": "Copy",
-    "specPlatform": "Local-first execution",
-    "specCost": "Native MCP integration",
-    "specLicense": "Policy-verified resume",
-    "specTrust": "Provider independence · Apache-2.0"
+    "specPlatform": "Apple Silicon · Lima Linux VM",
+    "specCost": "One run per integration candidate",
+    "specLicense": "Attested Resume for retries",
+    "specTrust": "Trusted PRs · Apache-2.0"
   },
   "thesis": {
     "eyebrow": "THREE CATEGORIES IN ONE ENGINE",
@@ -228,5 +228,23 @@
     "colResources": "Resources",
     "copyright": "Apache-2.0 License · Built by Art Gurianov",
     "llmsLink": "llms.txt (AEO)"
+  },
+  "batch": {
+    "title": "One diagnostic report for the whole candidate",
+    "body": "If several changes land together, test the exact commit you plan to deliver. Batch Review keeps the source PRs, their order, and the integration result connected so a change to the package invalidates the plan.",
+    "prepareTitle": "Assemble the integration PR",
+    "prepareBody": "Choose related, trusted PRs in one GitHub repository and prepare their integration branch with the history you intend to land.",
+    "planTitle": "lirci batch plan",
+    "planBody": "Record current PR and base SHAs. Verify the replayed changes or an explicitly supported stack and squash shape.",
+    "reviewTitle": "lirci batch review",
+    "reviewBody": "Run your workflow locally on the integration SHA. Read one diagnostic receipt and a final GitHub ref check.",
+    "readGuide": "See the Batch CI guide",
+    "pilotTitle": "Observed pilot · one successful batch",
+    "pilotMembers": "PRs in the batch",
+    "pilotJobs": "jobs passed",
+    "pilotReuse": "reused jobs",
+    "pilotNote": "Two related PRs passed one full diagnostic workflow on a private project. A later fresh Attest verified the same integration candidate.",
+    "estimateLabel": "Illustrative estimate.",
+    "estimate": "Four 30-minute standalone runs take 120 runner-minutes. One equally long integration run takes 30, saving 90 runner-minutes before retries or preparation."
   }
 }

@@ -1,15 +1,15 @@
 {
   "meta": {
-    "title": "LIRCI — Agent-Native локальный CI с проверяемым переиспользованием jobs",
-    "description": "AI пишет быстрее. CI должен поспевать. Agent-native локальный CI для Apple Silicon с управляемой Lima VM, stdlib MCP-сервером и policy-verified Attested Resume.",
-    "compareTitle": "Сравнение LIRCI с nektos/act, Dagger, GitHub Actions и Self-Hosted",
-    "compareDescription": "Матрица штатных возможностей и сравнение 2026 года: LIRCI против nektos/act, GitHub Actions Cloud, GitHub Self-Hosted, Dagger, Earthly и RunsOn/Blacksmith/Depot.",
+    "title": "LIRCI — пакетный CI для GitHub PR на Apple Silicon",
+    "description": "Запускайте один локальный CI для нескольких доверенных GitHub PR. Проверьте точный интеграционный коммит и историю изменений, затем получите общий Batch Review на Apple Silicon.",
+    "compareTitle": "LIRCI, GitHub Merge Queue, локальные раннеры и CI-движки",
+    "compareDescription": "Сравнение пакетных проверок PR, GitHub merge queue, облачных раннеров и CI-движков. Где выполняются проверки, какие ревизии покрывают и как изменения попадают в основную ветку.",
     "docsTitle": "Документация — LIRCI",
-    "docsDescription": "Полная документация LIRCI v0.7.0: упрощённая настройка Lima VM, MCP-сервер для AI-агентов, Rosetta AMD64, выборочный --job Review, attest preflight, Attested Resume и Advisory-публикация.",
+    "docsDescription": "Документация LIRCI v0.8.0: Batch Review, Lima на Apple Silicon, диагностические и аттестационные прогоны, MCP, resume и Advisory-публикация.",
     "guidesTitle": "Практические гайды — LIRCI",
-    "guidesDescription": "Пошаговые разборы реальных сценариев LIRCI v0.7.0 на Apple Silicon: возобновление PostgreSQL-шардов, локальный запуск GitHub Actions без push, диагностика Rosetta после ребута VM, MCP-цикл агентов и attest preflight.",
+    "guidesDescription": "Практика LIRCI: пакетный CI для GitHub PR, повтор PostgreSQL-шардов, Rosetta в Lima, MCP и доказательства CI для точного коммита.",
     "changelogTitle": "История релизов — LIRCI",
-    "changelogDescription": "История релизов LIRCI от v0.2.0 до v0.7.0: stdlib MCP-сервер, упрощённый onboarding VM, attest preflight, выборочный --job Review, Rosetta AMD64 и Attested Resume."
+    "changelogDescription": "Релизы LIRCI до v0.8.0: локальный Batch Review для GitHub PR, MCP, настройка VM и Attested Resume."
   },
   "nav": {
     "overview": "Обзор",
@@ -21,20 +21,20 @@
     "starOnGithub": "Звезда"
   },
   "hero": {
-    "eyebrow": "LOCAL-FIRST · MCP-NATIVE · POLICY-VERIFIED · НЕЗАВИСИМ ОТ ПРОВАЙДЕРА",
-    "headlineLine1": "AI пишет быстрее.",
-    "headlineLine2": "CI должен поспевать.",
-    "subhead": "Agent-native локальный CI с проверяемым переиспользованием jobs. Запускайте Linux CI на Apple Silicon, позволяйте AI-агентам диагностировать сбои через MCP и возобновлять пайплайны с проверенными доказательствами.",
-    "ctaStart": "Начать работу",
+    "eyebrow": "ПАКЕТНЫЙ CI НА APPLE SILICON",
+    "headlineLine1": "Соберите несколько PR.",
+    "headlineLine2": "Запустите CI один раз.",
+    "subhead": "Объедините связанные GitHub PR в один интеграционный кандидат. Проверьте его точное содержимое и историю, затем запустите поддерживаемый Linux-workflow в выделенной Lima VM на Mac.",
+    "ctaStart": "Запустить Batch Review",
     "ctaGithub": "Звезда на GitHub",
     "ctaCompare": "Сравнить возможности",
     "installLabel": "УСТАНОВКА НА APPLE SILICON ЧЕРЕЗ HOMEBREW",
     "copied": "Скопировано",
     "copy": "Копировать",
-    "specPlatform": "Local-first исполнение",
-    "specCost": "Нативная интеграция MCP",
-    "specLicense": "Policy-verified resume",
-    "specTrust": "Независимость от провайдера · Apache-2.0"
+    "specPlatform": "Apple Silicon · Lima Linux VM",
+    "specCost": "Один прогон на кандидат",
+    "specLicense": "Attested Resume для повторов",
+    "specTrust": "Доверенные PR · Apache-2.0"
   },
   "thesis": {
     "eyebrow": "ТРИ КАТЕГОРИИ В ОДНОМ ДВИЖКЕ",
@@ -228,5 +228,23 @@
     "colResources": "Ресурсы",
     "copyright": "Лицензия Apache-2.0 · Автор: Art Gurianov",
     "llmsLink": "llms.txt (AEO)"
+  },
+  "batch": {
+    "title": "Один диагностический отчёт на весь кандидат",
+    "body": "Если изменения входят вместе, проверяйте тот коммит, который собираетесь доставить. Batch Review связывает исходные PR, их порядок и итоговый кандидат. Когда состав меняется, манифест требует повторной проверки.",
+    "prepareTitle": "Соберите интеграционный PR",
+    "prepareBody": "Выберите связанные доверенные PR в одном репозитории GitHub и подготовьте ветку с нужной историей посадки.",
+    "planTitle": "lirci batch plan",
+    "planBody": "Зафиксируйте SHA участников и базы. Проверьте перенесённые изменения либо допустимую форму стека и squash.",
+    "reviewTitle": "lirci batch review",
+    "reviewBody": "Запустите локальный workflow на интеграционном SHA. Получите одну диагностическую квитанцию со сверкой ссылок GitHub после прогона.",
+    "readGuide": "Открыть гайд по пакетному CI",
+    "pilotTitle": "Результат пилота · один успешный пакет",
+    "pilotMembers": "PR в пакете",
+    "pilotJobs": "заданий прошли",
+    "pilotReuse": "переиспользовано",
+    "pilotNote": "Два связанных PR прошли один полный диагностический workflow в приватном проекте. Следом свежий Attest подтвердил тот же интеграционный кандидат.",
+    "estimateLabel": "Расчётный пример.",
+    "estimate": "Четыре отдельных прогона по 30 минут занимают 120 минут раннера. Один такой же пакетный прогон занимает 30 минут. Экономия — 90 минут без учёта сборки и повторов."
   }
 }

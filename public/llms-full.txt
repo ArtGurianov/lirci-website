@@ -2,7 +2,7 @@
 
 Website: https://lirci.artgurianov.com
 Repository: https://github.com/ArtGurianov/lirci
-Version: 0.7.0
+Version: 0.8.0
 License: Apache-2.0
 Author: Art Gurianov
 
@@ -10,7 +10,16 @@ Author: Art Gurianov
 
 LIRCI is an open-source, agent-native local CI runner with verifiable job reuse, built for Apple Silicon macOS and AI-assisted software engineering. AI coding agents generate large test suites and iterate rapidly, making cloud CI latency and quotas a bottleneck. LIRCI executes a supported subset of GitHub Actions workflows against an exact local Git commit inside a dedicated per-project Lima ARM64 Linux VM (with persistent read-only Rosetta 2 support for linux/amd64 Docker builds), exposes a fail-closed stdlib MCP server (`lirci mcp`) so AI agents can plan, diagnose, and resume diagnostic workflows, writes content-addressed SHA-256 receipts, and supports offline policy-verified Attested Resume with read-only `attest preflight`.
 
-## Core Capabilities (v0.7.0)
+## Batch Review (v0.8.0)
+
+- `lirci batch plan` records the same-repository GitHub.com integration PR, the ordered members, their pinned heads and bases, commit mappings and resulting tree. The command needs local Git history, Git 2.43+, authenticated gh and read access.
+- `lirci batch review` runs a compatible workflow locally with explicit `--trusted-code` and reports the integration receipt and current or stale observations separately. Separate Attest is available under the project's normal approval policy. No member receives a standalone verdict from the batch.
+- The planner supports verified linear replays, exact preserved stacks and an explicit `--squash-last` form for already based stacks. The manifest tracks history as well as tree contents.
+- Batch commands are CLI-only in v0.8.0. MCP still supports the existing single-candidate diagnostics.
+- Observed pilot: 2 PRs, 13 jobs passed, 0 reused. This is one batch result, without a measured speedup. Illustration for one runner: four sequential 30-minute runs vs one 30-minute integration run saves 90 runner-minutes before retries or preparation.
+- [Batch CI reference](https://lirci.artgurianov.com/en/docs/batch-ci), [guide](https://lirci.artgurianov.com/en/guides/github-pr-batch-ci), [queue comparison](https://lirci.artgurianov.com/en/compare/lirci-vs-merge-queues).
+
+## Core Capabilities (v0.8.0)
 
 1. Native MCP Server for AI Coding Agents (`lirci mcp`):
    - Zero-dependency stdlib JSON-RPC 2.0 server over stdio supporting NDJSON and byte-exact `Content-Length` framing (`2024-11-05`, `2025-03-26`, `2025-06-18`).
@@ -50,13 +59,13 @@ LIRCI is an open-source, agent-native local CI runner with verifiable job reuse,
 - Competitor Comparisons (`/en/compare`, `/ru/compare`):
   - `lirci-vs-act`, `lirci-vs-github-actions`, `lirci-vs-github-self-hosted-runners`, `lirci-vs-dagger`, `lirci-vs-earthly`, `lirci-vs-runs-on-blacksmith-depot`.
 
-## Explicit Limitations (v0.7.0)
+## Explicit Limitations (v0.8.0)
 
 - Apple Silicon macOS only (requires Lima 2.3+). Not a Linux/Windows local runner.
 - Trusted code only (`--trusted-code` required; `trusted_code: true` from a model is not independent operator approval). Jobs within a project share the dedicated VM and guest rootful Docker daemon; LIRCI is not an untrusted-code sandbox and receipts are not independent hardware attestation.
 - Bounded GitHub Actions YAML subset; unsupported syntax is refused explicitly.
 - Same-identity resume (cross-commit reuse is a P1 research track). Required merge-gate enforcement (Enforce) remains experimental.
-- Upgrading from v0.6.0 changes `runner_sha256`, so start fresh runs and update `execution.runner_sha256` in attestation policies.
+- Upgrading to v0.8.0 changes `runner_sha256`, so start fresh runs and update `execution.runner_sha256` in attestation policies.
 
 ## Quick Install
 

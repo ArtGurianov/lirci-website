@@ -6,8 +6,8 @@ export const GITHUB_OWNER = "ArtGurianov";
 export const GITHUB_REPO = "lirci";
 export const GITHUB_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}`;
 export const HOMEBREW_TAP = "artgurianov/tap";
-export const LIRCI_VERSION = "0.7.0";
-export const SITE_UPDATED_AT = new Date("2026-12-21T00:00:00Z");
+export const LIRCI_VERSION = "0.8.0";
+export const SITE_UPDATED_AT = new Date("2026-12-24T00:00:00Z");
 export const LICENSE_NAME = "Apache-2.0";
 
 export function serializeJsonLd(data: unknown): string {
@@ -70,7 +70,7 @@ export function buildPageMetadata({
           url: `${SITE_URL}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: "LIRCI — Local Isolated Resumable CI",
+          alt: "LIRCI — Local Batch CI on Apple Silicon",
         },
       ],
     },

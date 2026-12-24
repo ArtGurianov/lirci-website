@@ -8,6 +8,17 @@ export interface FaqItem {
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
+    id: "batch-ci",
+    q: {
+      en: "How do I run one CI workflow for several GitHub pull requests?",
+      ru: "Как запустить один CI-прогон для нескольких pull request в GitHub?",
+    },
+    a: {
+      en: "Prepare a same-repository integration PR, run lirci batch plan with the member PR numbers in order, and pass the manifest to lirci batch review. The workflow runs locally on the exact integration commit and LIRCI checks the GitHub refs again afterwards. The report applies to the combined candidate. A project can separately attest and land that candidate using its own approval policy.",
+      ru: "Соберите интеграционный PR в том же репозитории, передайте номера участников по порядку в lirci batch plan и запустите lirci batch review с полученным манифестом. Workflow выполняется локально на точном интеграционном коммите. После прогона LIRCI повторно сверяет ссылки GitHub. Результат относится к пакету, для его посадки можно отдельно выполнить аттестацию по правилам проекта.",
+    },
+  },
+  {
     id: "what-is-lirci",
     q: {
       en: "What is LIRCI and who is it built for?",

@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
+import { LIRCI_VERSION } from "@/lib/site";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "LIRCI — Local Isolated Resumable CI for Apple Silicon";
+export const alt = "LIRCI — One local CI run for several pull requests";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -62,7 +63,7 @@ export default function OpenGraphImage() {
               borderRadius: 6,
             }}
           >
-            v0.6.0 · APACHE-2.0
+            v{LIRCI_VERSION} · APACHE-2.0
           </div>
         </div>
 
@@ -77,8 +78,8 @@ export default function OpenGraphImage() {
               flexDirection: "column",
             }}
           >
-            <span>AI writes faster.</span>
-            <span style={{ color: "#F5A524" }}>CI should keep up.</span>
+            <span>Batch your pull requests.</span>
+            <span style={{ color: "#F5A524" }}>Run local CI once.</span>
           </div>
           <div
             style={{
@@ -88,7 +89,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.4,
             }}
           >
-            Local, Isolated, Resumable CI for Apple Silicon. Run Linux VMs, PostgreSQL services, and AMD64 Docker builds with SHA-256 receipts and attested resume.
+            Review one exact integration commit on Apple Silicon. Verify PR membership, Git history, and local CI results in one batch report.
           </div>
         </div>
 

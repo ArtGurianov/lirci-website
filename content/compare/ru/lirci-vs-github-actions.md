@@ -4,7 +4,7 @@ competitor: "GitHub Actions Cloud"
 competitorCategory: "Облачный CI"
 title: "LIRCI против GitHub Actions Cloud: локальный CI на Apple Silicon против облачных минут (2026)"
 headline: "LIRCI против GitHub Actions Cloud"
-description: "Сравнение LIRCI v0.7.0 и облачного GitHub Actions для приватных репозиториев и AI-разработки: лимиты минут, задержки очередей, офлайн Attested Resume, независимость от провайдера и безопасность PR."
+description: "Сравнение LIRCI v0.8.0 и облачного GitHub Actions для приватных репозиториев и AI-разработки: лимиты минут, задержки очередей, офлайн Attested Resume, независимость от провайдера и безопасность PR."
 keywords:
   - "альтернатива github actions приватный репозиторий"
   - "сократить расходы github actions mac"
@@ -12,7 +12,7 @@ keywords:
   - "запуск github actions локально без push"
   - "локальный ci для ai агентов"
 tldr: "Оставляйте GitHub Actions Cloud для недоверенных PR из публичных форков, мульти-ОС матриц (Windows/Linux/GPU) и штатного branch-protection merge-gate. Используйте LIRCI на Apple Silicon, когда частые AI-итерации на приватных репозиториях сжигают облачные минуты и время в очередях — с опциональной публикацией Advisory Checks обратно в GitHub Free."
-updatedAt: "2026-12-21"
+updatedAt: "2026-12-24"
 readingTime: "7 мин"
 quickFacts:
   - axis: "Где выполняются jobs"
@@ -61,8 +61,9 @@ AI coding agents радикально изменили баланс между �
 
 ## Сравнение по ключевым параметрам
 
-| Возможность | LIRCI v0.7.0 | GitHub Actions Cloud |
+| Возможность | LIRCI v0.8.0 | GitHub Actions Cloud |
 | --- | --- | --- |
+| **Пакетная проверка PR** | Один локальный Review на проверенном интеграционном коммите | Нативная очередь проверяет синтетические merge groups |
 | **Compute и оплата** | Ваш Apple Silicon Mac ($0 облачных минут) | Поминутная оплата сверх квоты тарифа |
 | **Цикл обратной связи** | Локальный запуск на точном SHA + выборочный `--job` без `git push` | Требуется `git push`, очередь и опрос удалённых логов |
 | **Восстановление после сбоя** | Локальный Attested Resume + read-only `attest preflight` | Штатный *Re-run failed jobs* на стороне GitHub |
@@ -93,3 +94,5 @@ AI coding agents радикально изменили баланс между �
 
 ### 4. Практичный гибрид
 Многие инженеры совмещают оба подхода: **LIRCI** для приватных репозиториев, тяжёлых БД/AMD64-сьютов и AI-итераций на Apple Silicon ($0 минут), а **GitHub Actions Cloud** — для публичных репозиториев с внешними PR и финальных мульти-ОС релизов.
+
+В [сравнении пакетного CI и очередей](/ru/compare/lirci-vs-merge-queues) разобраны GitHub merge groups, GitLab Merge Trains и Mergify.

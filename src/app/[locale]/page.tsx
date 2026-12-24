@@ -36,6 +36,7 @@ import {
   GITHUB_URL,
   HOMEBREW_INSTALL_SNIPPET,
   LIRCI_VERSION,
+  serializeJsonLd,
   SITE_URL,
 } from "@/lib/site";
 
@@ -48,9 +49,10 @@ export default async function HomePage({
   setRequestLocale(locale);
   const typedLocale = locale as AppLocale;
 
-  const [hero, thesis, sim, proof, story, features, cmp, faq, cta, stats] =
+  const [hero, batch, thesis, sim, proof, story, features, cmp, faq, cta, stats] =
     await Promise.all([
       getTranslations({ locale, namespace: "hero" }),
+      getTranslations({ locale, namespace: "batch" }),
       getTranslations({ locale, namespace: "thesis" }),
       getTranslations({ locale, namespace: "simulator" }),
       getTranslations({ locale, namespace: "proof" }),
@@ -94,6 +96,7 @@ export default async function HomePage({
       url: "https://github.com/ArtGurianov",
     },
     description: hero("subhead"),
+    featureList: [batch("title"), "Attested Resume", "Local Linux CI on Apple Silicon"],
   };
 
   const faqJsonLd = {
@@ -141,11 +144,11 @@ export default async function HomePage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(softwareJsonLd) }}
       />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqJsonLd) }}
       />
 
       {/* HERO — 100% visible in static SSR HTML */}
@@ -186,7 +189,7 @@ export default async function HomePage({
             {/* Primary CTA: Get Started · Secondary CTA: Star on GitHub */}
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="lg">
-                <Link href="/docs/getting-started">
+                <Link href="/docs/batch-ci">
                   {hero("ctaStart")}
                   <ArrowRight className="size-4" />
                 </Link>
@@ -231,6 +234,47 @@ export default async function HomePage({
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="batch-ci" aria-labelledby="batch-ci-title" className="border-b border-border">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_0.85fr] lg:items-center lg:py-20">
+          <div>
+            <h2 id="batch-ci-title" className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {batch("title")}
+            </h2>
+            <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">{batch("body")}</p>
+            <dl className="mt-7 space-y-4">
+              {(["prepare", "plan", "review"] as const).map((step) => (
+                <div key={step} className="grid gap-1 border-l border-primary/40 pl-4">
+                  <dt className="font-mono text-sm text-primary">{batch(`${step}Title`)}</dt>
+                  <dd className="text-sm leading-relaxed text-muted-foreground">{batch(`${step}Body`)}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/guides/github-pr-batch-ci" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline">
+              {batch("readGuide")} <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+          <aside className="overflow-hidden rounded-md border border-border bg-[#0B0C0E]">
+            <h3 className="border-b border-border px-5 py-4 font-mono text-xs font-medium uppercase tracking-wide text-primary">{batch("pilotTitle")}</h3>
+            <dl className="grid grid-cols-3 divide-x divide-border border-b border-border">
+              {([
+                ["2", "pilotMembers"],
+                ["13/13", "pilotJobs"],
+                ["0", "pilotReuse"],
+              ] as const).map(([value, label]) => (
+                <div key={label} className="flex flex-col px-3 py-5 sm:px-5">
+                  <dt className="order-2 mt-2 text-xs leading-tight text-muted-foreground">{batch(label)}</dt>
+                  <dd className="font-mono text-xl font-semibold text-signal-emerald sm:text-2xl">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="space-y-3 px-5 py-5 text-sm leading-relaxed text-muted-foreground">
+              <p>{batch("pilotNote")}</p>
+              <p><strong className="text-foreground">{batch("estimateLabel")}</strong> {batch("estimate")}</p>
+            </div>
+          </aside>
         </div>
       </section>
 
