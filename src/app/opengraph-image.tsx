@@ -79,7 +79,7 @@ export default function OpenGraphImage() {
             }}
           >
             <span>Batch your pull requests.</span>
-            <span style={{ color: "#F5A524" }}>Run local CI once.</span>
+            <span style={{ color: "#F5A524" }}>Test them together.</span>
           </div>
           <div
             style={{

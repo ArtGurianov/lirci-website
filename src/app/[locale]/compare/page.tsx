@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, CheckCircle2, MinusCircle } from "lucide-react";
 import type { AppLocale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { CAPABILITY_AXES } from "@/data/competitors";
 import { CompetitorTable } from "@/components/competitor-table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -99,7 +100,7 @@ export default async function ComparePage({
             {cmp("title")}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            {cmp("subtitle")}
+            {cmp("subtitle", { count: CAPABILITY_AXES.length })}
           </p>
         </div>
 

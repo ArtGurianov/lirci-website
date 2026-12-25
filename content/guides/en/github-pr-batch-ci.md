@@ -1,12 +1,12 @@
 ---
 order: 0
 category: "Batch CI"
-title: "How to Run One Local CI Workflow for Several GitHub PRs"
-headline: "Batch CI for GitHub pull requests"
-description: "Build a verifiable manifest for an integration PR, review its exact Git history on Apple Silicon, and estimate CI savings without attributing the result to individual PRs."
+title: "Batch CI for GitHub PRs: timing 11 changes including retries"
+headline: "Batch CI for 11 PRs, including retries"
+description: "11 PRs, two batches and four Attest runs. Account for failed builds, rebuilds and a separate Batch Review when estimating time saved on sequential CI."
 keywords: ["batch CI", "GitHub PR batching", "integration PR CI", "local CI Apple Silicon", "migration history CI"]
-summary: "Run the full diagnostic workflow once when related GitHub PRs will land as one integration commit. Verify membership, order, and history, then decide separately whether the candidate qualifies for landing."
-updatedAt: "2026-12-24"
+summary: "Two of four attempts failed. It took 1h 48m 40s to get both integration candidates through Attest. See how the timing was measured and how to budget a separate diagnostic Review."
+updatedAt: "2026-12-25"
 readingTime: "5 min"
 prerequisites: ["Git 2.43 or later; gh authenticated for the same GitHub.com repository", "LIRCI v0.8.0, a dedicated Lima VM and a reviewed launcher"]
 relatedDocs:
@@ -16,24 +16,37 @@ relatedDocs:
     href: "/docs/attested-resume"
 ---
 
-## What is batch CI?
+## When to group changes
 
-Batch CI checks several related pull requests as one candidate. If A changes a contract and B updates its callers, the combined state is the one you want to test when A and B will land together. Choose a separate candidate for each state you plan to land independently.
+Suppose PR A changes a contract and PR B updates its callers. Test the state you intend to merge. B could fix a regression in A, so a passing batch cannot tell you whether A would work on its own. If you need to ship or roll back A independently, test that state too.
 
-## Why commit history belongs in the manifest
+A migration check in our first pilot caught a change to an already recorded migration. We rebuilt the branch so the migration appeared once with its final checksum. The final files were identical, but only the rebuilt history passed the existing guard.
 
-Two candidates can have the same final tree and still produce different results for a migration-history check. For example, a migration can be introduced with one checksum and changed in a later commit. Each file in the final tree can match while an append-only validator correctly rejects the intermediate rewrite. Keep the approved history or explicitly build and review a new history for the candidate you will land.
+## How long did 11 PRs take?
 
-## Run and interpret the batch
+On a private project we prepared two integration PRs by hand, with one final commit per member. Each new integration SHA went straight through full Attest. These timings describe integration CI. They do not measure the runtime of the diagnostic `lirci batch review` command.
 
-Create an integration PR with its own HEAD and fetch the source refs. Generate the manifest with `lirci batch plan --github-repo owner/project --integration-pr 42 --pr 17 --pr 23`. Save it in a private directory. Use `lirci batch review --batch-file` with that manifest, the reviewed launcher, an output directory, and explicit local execution approval. The [command reference](/en/docs/batch-ci) shows the complete invocation.
+| Batch | Attempt | Outcome | Time (mm:ss) |
+| --- | --- | --- | ---: |
+| 2 PRs | 1 | All 13 jobs passed | 36:44 |
+| 9 PRs | 1 | Lint and Commerce test failures | 21:29 |
+| 9 PRs | 2 | SSR build could not import a staff module | 21:04 |
+| 9 PRs | 3 | All 13 jobs passed | 21:23 |
 
-The report covers the integration SHA and its pinned base. Member SHAs describe the contents of the package. Before landing, verify current identities and run the project's ordinary full Attest when required. An earlier diagnostic receipt can remain useful as a record of what ran, even after the batch becomes stale.
+**The four runs took 1h 40m 40s in total.** Both failed attempts are included and account for 42m 33s. Every attempt executed all 13 jobs from scratch, with zero job reuse across candidates.
 
-## Estimate savings and track the outcome
+**The first Attest start to the last successful exit took 1h 48m 40s.** The gaps added about eight minutes for fixes, branch rebuilds, GitHub checks and starting the next attempt. We used local controller timestamps. The interval excludes assembly before the first run and merging after the last. Summing the duration of parallel jobs gives a different measure, 290.2 job-minutes.
 
-An illustrative queue has four coordinated PRs and one runner. Four separate 30-minute CI runs take 120 runner-minutes. One 30-minute integration run takes 30 runner-minutes, a 75% reduction in that example. The example assumes equal durations and excludes preparation, CI failures and retries. With parallel runners, elapsed time can differ substantially from runner-minutes.
+## Where the estimated 4h 36m comes from
 
-In one private-project pilot, two PRs shared one successful 13-job diagnostic run with zero reused jobs. The exact candidate then passed a separate fresh Attest. That result verifies the workflow on one candidate and supplies no measured percentage speedup.
+At an assumed 35 minutes per PR, 11 sequential runs on one runner would take 385 minutes, or 6h 25m. Subtract the entire observed interval, including retries, for an **estimated saving of 4h 36m 20s**. We did not run those 11 candidates individually as a control. Shorter standalone checks or more parallel runners can narrow the difference in elapsed time.
 
-Track runner-minutes, time from ready-to-test to the final result, how often the base or members move, and how long it takes to isolate a red batch. Count both Review and Attest when your project requires both.
+## What if you also need Batch Review?
+
+In a separate two-PR pilot, we stopped the first diagnostic run after a migration-history failure at about 15 minutes. Batch Review took about 38 minutes on the rebuilt candidate, followed by a separate 34-minute Attest. Both successful runs executed all 13 jobs from scratch. Including the gaps, about 1h 46m elapsed from the first Review start until Attest finished. Retries and two rounds of verification cost more than the modeled 70 minutes for two sequential runs.
+
+For a simple example, four separate 30-minute checks take 120 minutes on one runner. If you only need diagnostics, a single 30-minute Batch Review uses 75% fewer minutes. A separate 30-minute Attest brings the total to 60 minutes, a 50% reduction. Both examples assume no preparation time and no retries. Neither percentage predicts wall time on a parallel queue.
+
+## Measure your own queue
+
+Use the [Batch Review commands](/en/docs/batch-ci) to verify membership and recheck freshness. Record start and finish times, including fixes between attempts. Compare the same job coverage, concurrency and approval requirements. If refs change, rebuild the integration candidate and test the new SHA.

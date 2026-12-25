@@ -28,12 +28,12 @@ export const CAPABILITY_AXES: CapabilityAxisRow[] = [
       ru: "Пакетная проверка PR",
     },
     lirci: {
-      label: { en: "Local review with a PR manifest", ru: "Локальный Review с манифестом PR" },
+      label: { en: "GitHub.com only · diagnostic Batch Review", ru: "Только GitHub.com · диагностика пакета" },
       tone: "yes",
     },
     act: { label: { en: "Operator assembles the checkout", ru: "Ветку собирает оператор" }, tone: "partial" },
-    ghaCloud: { label: { en: "GitHub merge groups", ru: "Группы GitHub merge queue" }, tone: "yes" },
-    ghaSelfHosted: { label: { en: "Runs GitHub merge-group jobs", ru: "Исполняет jobs GitHub merge group" }, tone: "yes" },
+    ghaCloud: { label: { en: "Merge Queue · requires merge_group", ru: "Merge Queue · нужен merge_group" }, tone: "yes" },
+    ghaSelfHosted: { label: { en: "Runs configured merge_group jobs", ru: "Выполняет настроенные задания merge_group" }, tone: "yes" },
     dagger: { label: { en: "Caller supplies the source", ru: "Исходники задаёт вызывающий пайплайн" }, tone: "partial" },
   },
   {
@@ -42,7 +42,7 @@ export const CAPABILITY_AXES: CapabilityAxisRow[] = [
       en: "Local execution without pushing",
       ru: "Локальное исполнение без push",
     },
-    lirci: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
+    lirci: { label: { en: "Local runs; Batch needs GitHub.com refs", ru: "Локально; для Batch нужны ветки на GitHub.com" }, tone: "yes" },
     act: { label: { en: "Yes", ru: "Да" }, tone: "yes" },
     ghaCloud: { label: { en: "No", ru: "Нет" }, tone: "no" },
     ghaSelfHosted: {
@@ -383,8 +383,8 @@ export const COMPETITORS: CompetitorRow[] = [
       ru: "Проприетарный · Лимит $12–$300/мес, далее $0.006/мин (2-core Linux, тарифы 2026)",
     },
     isolation: {
-      en: "Fresh ephemeral cloud VM per job (safe for untrusted public fork PRs)",
-      ru: "Свежая эфемерная облачная VM на каждую job (безопасно для недоверенных форков)",
+      en: "Standard hosted VM per job; restrict secrets and token permissions for fork PRs",
+      ru: "Отдельная VM для каждого задания на стандартном раннере. Ограничьте доступ форков к секретам и токенам.",
     },
     workflow: {
       en: "100% native GitHub Actions YAML + full Marketplace, OIDC & Environments",

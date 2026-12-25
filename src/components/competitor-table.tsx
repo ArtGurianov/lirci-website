@@ -97,7 +97,7 @@ export function CompetitorTable({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList>
-            <TabsTrigger value="axes">{t("tabAxes")}</TabsTrigger>
+            <TabsTrigger value="axes">{t("tabAxes", { count: CAPABILITY_AXES.length })}</TabsTrigger>
             <TabsTrigger value="landscape">{t("tabLandscape")}</TabsTrigger>
           </TabsList>
           <span className="font-mono text-[11px] text-muted-foreground">

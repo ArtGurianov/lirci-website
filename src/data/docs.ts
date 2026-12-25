@@ -34,51 +34,127 @@ export const DOC_PAGES: DocPage[] = [
     category: { en: "Batch CI", ru: "Пакетный CI" },
     title: { en: "GitHub PR Batch CI on Apple Silicon", ru: "Пакетный CI для GitHub PR на Apple Silicon" },
     description: {
-      en: "Verify and run one local CI workflow for an exact integration PR assembled from several trusted GitHub pull requests.",
-      ru: "Проверьте точный интеграционный PR из нескольких доверенных pull request и запустите для него один локальный CI.",
+      en: "Run a diagnostic workflow on an existing integration PR, check GitHub refs and interpret the report for the combined commit.",
+      ru: "Запустите диагностику готового интеграционного PR, сверьте ветки GitHub и прочитайте результат для общего коммита.",
     },
     sections: [
       {
         id: "prepare",
-        heading: { en: "Prepare the integration candidate", ru: "Подготовьте интеграционный кандидат" },
+        heading: { en: "Prepare the integration PR", ru: "Подготовьте интеграционный PR" },
         paragraphs: {
           en: [
-            "LIRCI v0.8.0 Batch Review requires Git 2.43 or later, authenticated gh with read access to GitHub.com, a dedicated Lima VM and trusted member code. Fetch the complete history of the candidate and member refs.",
-            "Prepare an open same-repository integration PR with its own head SHA. LIRCI accepts verified linear replays, an exact preserved stack with an empty final marker, or the explicit --squash-last form for the final PR of an already based stack. For that squash, the candidate parent must be the exact preceding PR head and the candidate tree must equal the last source PR tree.",
+            "Batch Review v0.8.0 supports GitHub.com only. Use 2–12 open member PRs and one separate open integration PR in the same repository. The limit is 128 source commits across all members. Forks and cross-repository batches are unsupported.",
+            "Use Git 2.43+, gh with read access to that repository, LIRCI 0.8.0 and a dedicated Lima VM. Run from a full clone with origin pointing at the GitHub.com repository. Confirm all PR branches are available locally. Check every source, dependency and the entire integration diff before using --trusted-code. Keep sensitive mounts and credentials out of the VM.",
           ],
           ru: [
-            "Для Batch Review в LIRCI v0.8.0 нужны Git 2.43 или новее, аутентифицированный gh с правом чтения GitHub.com, выделенная Lima VM и доверенный код участников. Загрузите полную историю кандидата и исходных веток.",
-            "Подготовьте открытый интеграционный PR в том же репозитории с собственным HEAD. LIRCI поддерживает проверяемый линейный перенос, точное сохранение стека с пустым завершающим коммитом и явный --squash-last для последнего PR уже актуального стека. Для такого squash родитель должен совпасть с HEAD предыдущего PR, а дерево — с деревом последнего исходного PR.",
+            "Batch Review v0.8.0 работает только с GitHub.com. Нужны 2–12 открытых исходных PR и отдельный открытый интеграционный PR в том же репозитории. Лимит на весь пакет — 128 исходных коммитов. PR из форков и других репозиториев не поддерживаются.",
+            "Понадобятся Git 2.43+, gh с правом чтения репозитория, LIRCI 0.8.0 и выделенная Lima VM. Откройте полный клон с origin на GitHub.com и загрузите историю всех веток. До передачи --trusted-code проверьте исходники, зависимости и весь интеграционный diff. Не подключайте к VM каталоги с приватными данными и не передавайте ей секреты.",
           ],
+        },
+      },
+      {
+        id: "history",
+        heading: { en: "Choose the history you intend to merge", ru: "Выберите историю для слияния" },
+        paragraphs: {
+          en: [
+            "Give the integration branch a distinct head. For a linear replay, preserve one commit per source commit in PR order. Each member targets the base branch or an earlier member. The planner checks each tree and refuses conflicts, duplicate commits and unexplained changes.",
+            "For a stack already based on the target, each PR must start at the previous head. Preserve the history and add an empty commit on top. Alternatively, plan with --squash-last only when the integration commit has the preceding PR head as its sole parent and exactly the last PR’s tree.",
+          ],
+          ru: [
+            "У интеграционной ветки должен быть собственный HEAD. При линейном переносе сохраните по одному коммиту на каждый исходный коммит в порядке PR. Базой участника служит целевая ветка или ветка предыдущего участника. Планировщик сверяет каждое дерево и отклоняет конфликты, дубли и неучтённые изменения.",
+            "Если стек уже стоит на целевой базе, каждый PR должен начинаться на точном HEAD предыдущего. Сохраните историю и добавьте сверху один пустой коммит. Другой вариант — передать --squash-last при создании плана, если у интеграционного коммита единственный родитель совпадает с HEAD предпоследнего PR, а дерево совпадает с деревом последнего PR.",
+          ],
+        },
+        callout: {
+          tone: "amber",
+          title: { en: "Protected paths", ru: "Защищённые пути" },
+          body: {
+            en: "Review rejects edits to the selected workflow, adapter or supplied manifest (lirci.yml below) in any original or replayed commit, even if reverted later. Check your project’s own history rules separately.",
+            ru: "Review отклонит любое изменение выбранного workflow, адаптера или указанного манифеста проекта (ниже lirci.yml) в исходной или перенесённой истории. Даже если правку позже отменили. Отдельно примените правила проекта для истории миграций.",
+          },
         },
       },
       {
         id: "plan-and-review",
-        heading: { en: "Generate the manifest and run one diagnostic workflow", ru: "Сформируйте манифест и запустите один диагностический workflow" },
-        code: {
-          language: "sh",
-          snippet: `umask 077
-batch_dir=$(mktemp -d)
-lirci batch plan --repo . --github-repo owner/project --integration-pr 42 \\
-  --pr 17 --pr 23 > "$batch_dir/batch.json"
-lirci --lima-home "$lima_home" batch review --repo . \\
-  --batch-file "$batch_dir/batch.json" --launcher "$reviewed_launcher_sha" \\
-  --manifest lirci.yml --trusted-code --out "$batch_dir/receipt" \\
-  > "$batch_dir/review.json"`,
-        },
+        heading: { en: "Copy the plan and Review workflow", ru: "Создайте план и запустите Review" },
         paragraphs: {
-          en: ["Review all code and dependencies before granting --trusted-code. The report binds the receipt to the manifest and gives the diagnostic result and freshness separately. Use batch plan --batch-file to recheck the package when you need a current snapshot. A compatible diagnostic retry can use --resume with a new output directory."],
-          ru: ["Проверьте код и зависимости перед передачей --trusted-code. Отчёт связывает квитанцию с манифестом и отдельно показывает результат диагностики и актуальность. Повторно сверяйте пакет через batch plan --batch-file. Совместимый диагностический повтор поддерживает --resume с новым каталогом результата."],
+          en: [
+            "Example: integration PR 42 contains PRs 17 and 23, in that order. Edit the three numbers for your repository. Provide the absolute path of your initialized Lima home and the full SHA of an independently reviewed launcher. The example uses lirci.yml and the GitHub repository selected by gh. Run it from the trusted repository root. Press Enter at the trust prompt to stop. The script prints the directory containing batch.json and review.json.",
+          ],
+          ru: [
+            "В примере PR 42 объединяет PR 17 и 23 в этом порядке. Подставьте свои три номера. Подготовьте абсолютный путь к инициализированному каталогу Lima и полный SHA независимо проверенного launcher. Пример использует lirci.yml и репозиторий, выбранный в gh. Запускайте из корня доверенного репозитория. Enter на запросе доверия прервёт запуск. Скрипт выведет путь к каталогу с batch.json и review.json.",
+          ],
+        },
+        code: {
+          label: "sh · LIRCI 0.8.0 · GitHub.com",
+          language: "sh",
+          snippet: `(
+  set -eu
+  umask 077
+  gh auth status --hostname github.com
+  repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+  integration=42
+  git fetch origin
+  printf 'Lima home: '
+  read -r lima_home
+  printf 'Reviewed launcher SHA: '
+  read -r launcher
+  [ -d "$lima_home" ] || exit 2
+  [ "$(git rev-parse --verify "$launcher^{commit}")" = "$launcher" ] || exit 2
+  dir=$(mktemp -d /tmp/lirci-batch.XXXXXXXX)
+  printf 'Batch files: %s\\n' "$dir"
+
+  lirci batch plan --repo . --github-repo "$repo" \\
+    --integration-pr "$integration" --pr 17 --pr 23 \\
+    > "$dir/batch.json"
+  lirci batch plan --repo . --batch-file "$dir/batch.json"
+
+  printf 'Reviewed all code and dependencies? Type TRUST to run: '
+  read -r approval
+  [ "$approval" = TRUST ] || exit 2
+  rc=0
+  lirci --lima-home "$lima_home" batch review --repo . \\
+    --batch-file "$dir/batch.json" --launcher "$launcher" \\
+    --manifest lirci.yml --trusted-code --out "$dir/receipt" \\
+    > "$dir/review.json" || rc=$?
+  cat "$dir/review.json"
+  [ "$rc" -eq 0 ] || exit "$rc"
+  lirci batch plan --repo . --batch-file "$dir/batch.json"
+)`,
+        },
+      },
+      {
+        id: "freshness",
+        heading: { en: "Read the result and check freshness", ru: "Сверьте результат и актуальность пакета" },
+        paragraphs: {
+          en: [
+            "Read diagnostic_result and freshness separately. Each member has standalone_tested: false. A pass applies to the selected jobs on the recorded integration head and base. A later commit may fix an earlier regression.",
+            "The planner reads refs again after verification. Review checks them immediately before execution and again after it. If freshness is stale, the refs moved. With unverified, the final read failed. If a branch moves, fetch the new history, rebuild the integration candidate and plan again.",
+          ],
+          ru: [
+            "В review.json проверьте diagnostic_result и freshness по отдельности. У каждого участника стоит standalone_tested: false. PASS относится к выбранным заданиям на конкретной паре HEAD и базы интеграционного PR. Поздний коммит может исправить ошибку раннего.",
+            "Планировщик повторно читает ветки после проверки. Review сверяет их до запуска и после завершения. При stale отчёт описывает прошлый снимок, при unverified подтвердить актуальность через GitHub не удалось. При сдвиге веток загрузите историю заново, пересоберите кандидата и создайте новый план.",
+          ],
+        },
+        bullets: {
+          en: ["0: pass and current at the last read.", "1: failed with current refs.", "2: refused, incomplete, stale or unverified. Stop and inspect the report or CLI error."],
+          ru: ["0 — pass и current на момент последней сверки.", "1 — проверки упали на актуальных ветках.", "2 — отказ, неполный прогон, stale или unverified. Остановитесь и прочитайте отчёт либо ошибку CLI."],
         },
       },
       {
         id: "land",
-        heading: { en: "Qualify the integration commit for landing", ru: "Квалифицируйте интеграционный коммит перед посадкой" },
+        heading: { en: "Before merging", ru: "Перед слиянием" },
         paragraphs: {
-          en: ["Batch Review stays diagnostic. Its result belongs to the integration head and base, with source PRs listed as members. Use the project's ordinary full Attest and approval process for that exact candidate before landing. History-sensitive checks run against the resulting candidate history, including intermediate commits."],
-          ru: ["Batch Review даёт диагностику интеграционного HEAD на зафиксированной базе и перечисляет участников. Перед посадкой выполните обычный полный Attest проекта и получите допуск для этого кандидата. Проверки, чувствительные к истории, работают по итоговой истории кандидата, включая промежуточные коммиты."],
+          en: [
+            "Recheck the saved manifest with lirci batch plan --repo . --batch-file and its path immediately before landing. Confirm approvals and required merge checks on the exact candidate. Run a separate full Attest if required by policy. Batch Review reads GitHub, never merges automatically and never fans out statuses to member PRs.",
+            "For a compatible retry on the same candidate, supply --resume with the prior receipt and choose a new --out directory. After a rebuild with a different SHA, start a new run.",
+          ],
+          ru: [
+            "Перед слиянием ещё раз запустите lirci batch plan --repo . --batch-file с путём к манифесту. Сверьте одобрения и обязательные проверки на точном SHA. Если политика требует Attest, выполните его отдельно в полном объёме. Batch Review только читает данные GitHub, не выполняет автоматическое слияние и не рассылает статусы исходным PR.",
+            "Для совместимого повтора на том же кандидате укажите --resume с путём к прошлой квитанции и новый каталог --out. После пересборки с другим SHA нужен новый прогон.",
+          ],
         },
-        links: [{ label: { en: "Upstream Batch Review specification", ru: "Спецификация Batch Review в репозитории" }, href: "https://github.com/ArtGurianov/lirci/blob/v0.8.0/docs/BATCH-REVIEW.md" }],
+        links: [{ label: { en: "Batch Review specification", ru: "Спецификация Batch Review" }, href: "https://github.com/ArtGurianov/lirci/blob/v0.8.0/docs/BATCH-REVIEW.md" }],
       },
     ],
   },

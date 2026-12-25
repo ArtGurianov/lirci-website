@@ -1,6 +1,6 @@
 # LIRCI — Local Batch CI on Apple Silicon
 
-> LIRCI runs one diagnostic workflow for an exact integration PR assembled from several trusted GitHub PRs. It checks the manifest, Git history and current refs, then reports on the combined candidate. Local CI also supports Attested Resume and MCP diagnostics.
+> LIRCI Batch Review runs one diagnostic workflow on a combined integration PR. Only that candidate receives a result. Required merge checks still apply. Local CI also supports Attested Resume and MCP diagnostics.
 
 - Official Website: https://lirci.artgurianov.com/en
 - Russian Website: https://lirci.artgurianov.com/ru
@@ -16,13 +16,15 @@ Five complementary capabilities in one Apache-2.0 engine:
 2. Native MCP integration (fail-closed stdlib JSON-RPC 2.0 server `lirci mcp` for Codex, Claude Code, OpenCode, and Cursor)
 3. Policy-verified resume (Attested Resume schema 2 with SQLite provenance ledger + read-only `lirci attest preflight`)
 4. Provider independence for local execution (optional Advisory publishing to GitHub, GitLab.com, and Bitbucket Cloud)
-5. GitHub Batch Review (same-repository integration PR, authenticated gh for readback, trusted code only)
+5. GitHub Batch Review (GitHub.com only, same-repository integration PR, authenticated gh for read access, trusted code only)
 
 ## Batch CI
 
-- [Batch CI reference](https://lirci.artgurianov.com/en/docs/batch-ci): `lirci batch plan`, `lirci batch review`, exact membership, history and freshness.
-- [Batch CI guide](https://lirci.artgurianov.com/en/guides/github-pr-batch-ci): end-to-end workflow and labeled estimates.
-- [Comparison with merge queues](https://lirci.artgurianov.com/en/compare/lirci-vs-merge-queues): GitHub, GitLab and Mergify.
+- [Batch CI reference](https://lirci.artgurianov.com/en/docs/batch-ci): GitHub.com only, 2–12 trusted same-repository PRs, 128 source commits total. Prepare a separate integration PR, then run `lirci batch plan` and `lirci batch review`. Protected workflow, adapter and supplied manifest must stay unchanged throughout history.
+- Read diagnostic_result and freshness (current, stale, unverified). Members have standalone_tested: false. No automatic merge or status fanout. Recheck refs, approvals and required merge checks; allow time for a separate Attest when required.
+- [Measured integration timings](https://lirci.artgurianov.com/en/guides/github-pr-batch-ci): 11 PRs, 2 batches, 4 fresh Attest runs, 2 failures. Elapsed 1h 48m 40s with fixes between runs, no separate Review. Estimated difference vs 11 sequential 35-minute checks: about 4h 36m. A separate two-PR pilot included both Review and Attest.
+- [Queue comparison](https://lirci.artgurianov.com/en/compare/lirci-vs-merge-queues): GitHub merge_group checks, GitLab merged results pipelines and Mergify batches.
+- LIRCI is not a security boundary. Run only reviewed, trusted source and dependencies in a dedicated VM without sensitive mounts or credentials.
 
 ## Practical Engineering Guides (EN & RU)
 

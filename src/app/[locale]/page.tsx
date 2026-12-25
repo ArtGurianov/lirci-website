@@ -5,7 +5,7 @@ import {
   RotateCcw,
   FileCheck2,
   GitBranch,
-  Scale,
+  Download,
   CheckCircle2,
   Compass,
 } from "lucide-react";
@@ -23,6 +23,7 @@ import { GitHubStars } from "@/components/github-stars";
 import { CopyCommand } from "@/components/copy-command";
 import { AttestedResumeDiagram } from "@/components/attested-resume-diagram";
 import { DagSimulator } from "@/components/dag-simulator";
+import { CAPABILITY_AXES } from "@/data/competitors";
 import { CompetitorTable } from "@/components/competitor-table";
 import {
   RevealSection,
@@ -186,12 +187,17 @@ export default async function HomePage({
               {hero("subhead")}
             </p>
 
-            {/* Primary CTA: Get Started · Secondary CTA: Star on GitHub */}
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="lg">
-                <Link href="/docs/batch-ci">
+                <Link href="/docs/getting-started#install">
+                  <Download aria-hidden="true" className="size-4" />
                   {hero("ctaStart")}
-                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href="/docs/batch-ci">
+                  {hero("ctaBatch")}
+                  <ArrowRight aria-hidden="true" className="size-4" />
                 </Link>
               </Button>
               <GitHubStars
@@ -199,12 +205,6 @@ export default async function HomePage({
                 label={hero("ctaGithub")}
                 variant="secondary"
               />
-              <Button asChild variant="outline" size="lg">
-                <Link href="/compare">
-                  <Scale className="size-4" />
-                  {hero("ctaCompare")}
-                </Link>
-              </Button>
             </div>
 
             <div className="mt-8 max-w-2xl">
@@ -238,12 +238,26 @@ export default async function HomePage({
       </section>
 
       <section id="batch-ci" aria-labelledby="batch-ci-title" className="border-b border-border">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_0.85fr] lg:items-center lg:py-20">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-center lg:py-20">
           <div>
             <h2 id="batch-ci-title" className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               {batch("title")}
             </h2>
             <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">{batch("body")}</p>
+            <figure className="mt-6">
+              <ol aria-label={batch("flowLabel")} className="flex flex-col items-start gap-2 font-mono text-sm sm:flex-row sm:items-center sm:gap-3">
+                {["PR A + PR B", "Integration PR", "Batch Review"].map((stage, index) => (
+                  <li key={stage} className="flex items-center gap-2 sm:gap-3">
+                    {index > 0 && <ArrowRight aria-hidden="true" className="size-4 rotate-90 text-primary sm:rotate-0" />}
+                    <span className={index === 2 ? "text-primary" : "text-foreground"}>{stage}</span>
+                  </li>
+                ))}
+              </ol>
+              <figcaption className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                {batch("reportLabel")} <code className="mt-1 block font-mono text-signal-emerald">standalone_tested: false</code>
+                <span className="mt-1 block">{batch("scope")}</span>
+              </figcaption>
+            </figure>
             <dl className="mt-7 space-y-4">
               {(["prepare", "plan", "review"] as const).map((step) => (
                 <div key={step} className="grid gap-1 border-l border-primary/40 pl-4">
@@ -258,15 +272,15 @@ export default async function HomePage({
           </div>
           <aside className="overflow-hidden rounded-md border border-border bg-[#0B0C0E]">
             <h3 className="border-b border-border px-5 py-4 font-mono text-xs font-medium uppercase tracking-wide text-primary">{batch("pilotTitle")}</h3>
-            <dl className="grid grid-cols-3 divide-x divide-border border-b border-border">
+            <dl className="grid grid-cols-[1fr_1fr_1.4fr] divide-x divide-border border-b border-border">
               {([
-                ["2", "pilotMembers"],
-                ["13/13", "pilotJobs"],
-                ["0", "pilotReuse"],
+                ["11", "pilotMembers"],
+                ["4", "pilotRuns"],
+                [batch("clock"), "pilotTime"],
               ] as const).map(([value, label]) => (
-                <div key={label} className="flex flex-col px-3 py-5 sm:px-5">
+                <div key={label} className="flex flex-col px-2 py-5 sm:px-5">
                   <dt className="order-2 mt-2 text-xs leading-tight text-muted-foreground">{batch(label)}</dt>
-                  <dd className="font-mono text-xl font-semibold text-signal-emerald sm:text-2xl">{value}</dd>
+                  <dd className="font-mono text-lg font-semibold text-signal-emerald sm:text-2xl">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -429,7 +443,7 @@ export default async function HomePage({
                 {cmp("title")}
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                {cmp("subtitle")}
+                {cmp("subtitle", { count: CAPABILITY_AXES.length })}
               </p>
             </div>
             <Button

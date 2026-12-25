@@ -273,10 +273,10 @@ export function DagSimulator() {
       </div>
 
       {/* Main DAG + Decision Contract Panel */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1.45fr_1fr]">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[1.45fr_1fr]">
         <div className="space-y-4 rounded-md border border-border bg-[#060708] p-4">
           <div>
-            <div className="mb-2.5 flex items-center justify-between">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
                 <Database className="size-3.5 text-primary" />
                 postgres-fixture-isolation (14 matrix jobs · allowlisted)
@@ -327,7 +327,7 @@ export function DagSimulator() {
           </div>
 
           <div className="border-t border-border/70 pt-3.5">
-            <div className="mb-2.5 flex items-center justify-between">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-1.5">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
                 <ShieldCheck className="size-3.5 text-signal-emerald" />
                 core proof & schema gates (10 jobs · fresh execution)

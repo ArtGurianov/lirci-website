@@ -10,12 +10,23 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     id: "batch-ci",
     q: {
-      en: "How do I run one CI workflow for several GitHub pull requests?",
-      ru: "Как запустить один CI-прогон для нескольких pull request в GitHub?",
+      en: "Can I run one diagnostic review for multiple GitHub PRs?",
+      ru: "Как проверить несколько GitHub PR одним диагностическим прогоном?",
     },
     a: {
-      en: "Prepare a same-repository integration PR, run lirci batch plan with the member PR numbers in order, and pass the manifest to lirci batch review. The workflow runs locally on the exact integration commit and LIRCI checks the GitHub refs again afterwards. The report applies to the combined candidate. A project can separately attest and land that candidate using its own approval policy.",
-      ru: "Соберите интеграционный PR в том же репозитории, передайте номера участников по порядку в lirci batch plan и запустите lirci batch review с полученным манифестом. Workflow выполняется локально на точном интеграционном коммите. После прогона LIRCI повторно сверяет ссылки GitHub. Результат относится к пакету, для его посадки можно отдельно выполнить аттестацию по правилам проекта.",
+      en: "Batch Review v0.8.0 reads 2–12 trusted PRs in one GitHub.com repository, up to 128 source commits. Prepare a separate integration PR, run lirci batch plan and pass the manifest to lirci batch review. A pass covers the integration SHA and its pinned base. Each member has standalone_tested: false. LIRCI checks freshness and leaves required checks, status publication and merging to your project.",
+      ru: "Batch Review v0.8.0 поддерживает 2–12 доверенных PR одного репозитория GitHub.com и до 128 исходных коммитов. Подготовьте отдельный интеграционный PR, выполните lirci batch plan и передайте манифест в lirci batch review. PASS относится к общему SHA и зафиксированной базе. У каждого участника стоит standalone_tested: false. LIRCI проверяет актуальность пакета. Обязательные проверки, публикацию статусов и слияние контролирует проект.",
+    },
+  },
+  {
+    id: "batch-time",
+    q: {
+      en: "How much time did batching save after retries?",
+      ru: "Сколько времени сэкономили с учётом упавших прогонов?",
+    },
+    a: {
+      en: "For 11 PRs split into two integration candidates, four full Attest runs included two failures. The measured interval was 1h 48m 40s including fixes between runs. Against an assumed 11 sequential checks at 35 minutes each, that is about 4h 36m saved. The queue went straight to Attest. Budget any separate diagnostic Review as additional time.",
+      ru: "Для 11 PR в двух пакетах понадобилось четыре полных Attest, включая две неудачные попытки. С исправлениями между запусками прошло 1 ч 48 мин 40 с. При допущении, что 11 отдельных проверок шли бы по очереди по 35 минут, выигрыш составил примерно 4 ч 36 мин. Пакеты прошли сразу Attest. Если нужен отдельный диагностический Review, добавьте его время.",
     },
   },
   {
@@ -36,8 +47,8 @@ export const FAQ_ITEMS: FaqItem[] = [
       ru: "В GitHub Actions уже есть «Re-run failed jobs» и кэширование. В чём отличие LIRCI?",
     },
     a: {
-      en: "GitHub Actions can indeed re-run failed jobs on a pushed commit and cache dependencies. The difference is where execution happens and how reuse is checked: GitHub re-runs still run in the cloud, consume billed minutes on private repositories, and require pushing to GitHub. LIRCI runs locally on your Apple Silicon Mac with no Git hosting account required and $0 cloud minutes. Jobs run inside your dedicated project Lima VM (with per-job internal networks and disposable storage for test services), and in Attested Resume (schema 2) LIRCI only reuses jobs whose explicit input allowlist, commit SHA, workflow digest, VM generation, and max age pass offline policy verification.",
-      ru: "В GitHub Actions действительно есть перезапуск упавших jobs и кэш зависимостей. Разница в месте исполнения и модели проверки: перезапуски в GitHub всё равно идут в облаке, расходуют лимиты приватного репозитория и требуют пуша. LIRCI работает локально на вашем Apple Silicon Mac без обязательного хостинг-аккаунта и за $0 облачных минут. Jobs выполняются в выделенной на проект Lima VM (с отдельными сетями и эфемерным хранилищем для тестовых сервисов), а в Attested Resume (schema 2) LIRCI переиспользует только jobs, чьи allowlist входов, SHA коммита, digest workflow, поколение VM и срок годности прошли офлайн-проверку политики.",
+      en: "GitHub Actions can indeed re-run failed jobs on a pushed commit and cache dependencies. The difference is where execution happens and how reuse is checked: GitHub re-runs still run in the cloud, consume billed minutes on private repositories, and require pushing to GitHub. Single-commit checks can run on your Mac without a hosting account. Batch Review needs read access to GitHub.com. Jobs run inside your dedicated project Lima VM (with per-job internal networks and disposable storage for test services), and in Attested Resume (schema 2) LIRCI only reuses jobs whose explicit input allowlist, commit SHA, workflow digest, VM generation, and max age pass offline policy verification.",
+      ru: "В GitHub Actions действительно есть перезапуск упавших jobs и кэш зависимостей. Разница в месте исполнения и модели проверки: перезапуски в GitHub всё равно идут в облаке, расходуют лимиты приватного репозитория и требуют пуша. Для проверки одного коммита на Mac аккаунт хостинга не нужен. Batch Review нужен доступ на чтение GitHub.com. Jobs выполняются в выделенной на проект Lima VM (с отдельными сетями и эфемерным хранилищем для тестовых сервисов), а в Attested Resume (schema 2) LIRCI переиспользует только jobs, чьи allowlist входов, SHA коммита, digest workflow, поколение VM и срок годности прошли офлайн-проверку политики.",
     },
   },
   {
@@ -47,8 +58,8 @@ export const FAQ_ITEMS: FaqItem[] = [
       ru: "Является ли LIRCI песочницей для недоверенных pull request из публичных форков?",
     },
     a: {
-      en: "No. LIRCI is explicitly built for trusted code only and requires passing --trusted-code. Jobs within a project share the dedicated Lima VM and its rootful guest Docker daemon — they are not security-isolated from one another, and receipts are not independent hardware attestation. Never run untrusted external PRs or store production credentials inside a LIRCI VM; use ephemeral cloud CI runners for untrusted forks.",
-      ru: "Нет. LIRCI явно предназначен только для доверенного кода и требует флага --trusted-code. Jobs внутри одного проекта разделяют выделенную Lima VM и её rootful Docker-демон — они не изолированы друг от друга как недоверенный код, а квитанции не являются независимой аппаратной аттестацией. Никогда не запускайте недоверенные внешние PR и не храните production-секреты в VM LIRCI — для публичных форков используйте эфемерный облачный CI.",
+      en: "No. LIRCI is not a security boundary. Run only trusted source and dependencies in a dedicated project VM. Jobs share the VM and its rootful Docker daemon. Review the VM configuration, keep sensitive host directories unmounted and keep credentials, SSH agents and the host Docker socket out of reach. The --trusted-code flag records your decision. It cannot make untrusted code safe.",
+      ru: "Нет. LIRCI не служит границей безопасности. Запускайте только доверенный код и проверенные зависимости в выделенной VM проекта. Задания делят VM и Docker с правами root. Проверьте конфигурацию VM, исключите доступ к приватным каталогам хоста, секретам, SSH-агенту и сокету Docker хоста. Флаг --trusted-code фиксирует ваше решение доверять коду.",
     },
   },
   {
@@ -80,8 +91,8 @@ export const FAQ_ITEMS: FaqItem[] = [
       ru: "Какие Git-провайдеры поддерживаются и готов ли обязательный merge-gate (Enforce)?",
     },
     a: {
-      en: "Local execution and offline policy verification require no Git hosting account at all. Optional Advisory publication supports GitHub Checks (works on GitHub Free via a GitHub App), GitLab.com external commit statuses, and Bitbucket Cloud build statuses. Required merge-gate enforcement remains explicitly experimental — LIRCI publishes advisory decisions unless wrapped by your own trusted host controller.",
-      ru: "Локальный запуск и офлайн-верификация политики вообще не требуют хостинг-аккаунта. Опциональная Advisory-публикация поддерживает GitHub Checks (работает даже на GitHub Free через GitHub App), внешние статусы коммитов GitLab.com и build statuses Bitbucket Cloud. Обязательный merge-gate (Enforce) остаётся экспериментальным — LIRCI публикует advisory-решения, если поверх него не подключён ваш доверенный хостовый контроллер.",
+      en: "Local single-commit workflows and offline verification work without a hosting account. Batch Review v0.8.0 reads GitHub.com only, via authenticated gh. Advisory publishing is separate and supports GitHub Checks, GitLab.com external commit statuses and Bitbucket Cloud build statuses. Required merge enforcement is experimental.",
+      ru: "Для локальной проверки одного коммита и офлайн-верификации аккаунт на хостинге не нужен. Batch Review v0.8.0 читает только GitHub.com через авторизованный gh. Отдельная команда публикации рекомендательных статусов поддерживает GitHub Checks, статусы GitLab.com и Bitbucket Cloud. Обязательная блокировка слияния пока экспериментальна.",
     },
   },
 ];

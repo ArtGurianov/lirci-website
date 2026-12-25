@@ -12,12 +12,28 @@ LIRCI is an open-source, agent-native local CI runner with verifiable job reuse,
 
 ## Batch Review (v0.8.0)
 
-- `lirci batch plan` records the same-repository GitHub.com integration PR, the ordered members, their pinned heads and bases, commit mappings and resulting tree. The command needs local Git history, Git 2.43+, authenticated gh and read access.
-- `lirci batch review` runs a compatible workflow locally with explicit `--trusted-code` and reports the integration receipt and current or stale observations separately. Separate Attest is available under the project's normal approval policy. No member receives a standalone verdict from the batch.
-- The planner supports verified linear replays, exact preserved stacks and an explicit `--squash-last` form for already based stacks. The manifest tracks history as well as tree contents.
-- Batch commands are CLI-only in v0.8.0. MCP still supports the existing single-candidate diagnostics.
-- Observed pilot: 2 PRs, 13 jobs passed, 0 reused. This is one batch result, without a measured speedup. Illustration for one runner: four sequential 30-minute runs vs one 30-minute integration run saves 90 runner-minutes before retries or preparation.
+- CLI only. GitHub.com only. Prepare an open integration PR with its own HEAD and 2–12 trusted open member PRs from one repository. Limit: 128 source commits total. Use Git 2.43+, authenticated gh and a full clone.
+- `lirci batch plan` binds ordered members, pinned heads, bases, commit mappings and trees. Recheck with `lirci batch plan --repo . --batch-file "$batch_dir/batch.json"`. History can be a verified replay, an exact stack with a final empty marker, or the supported --squash-last form for an already based stack.
+- `lirci batch review` requires explicit --trusted-code. The workflow, adapter and supplied manifest are protected across source and replay history, even against reverted changes. The example uses lirci.yml.
+- The diagnostic result belongs to the integration head and base only: diagnostic_only: true, members[].standalone_tested: false. No individual PASS, automatic merge, provider writes or status fanout. Recheck approvals, refs and required checks before landing. Run a separate full Attest if required.
+- Report fields: diagnostic_result (pass, fail, incomplete), freshness (current, stale, unverified). Exit 0: pass + current. Exit 1: fail + current. Exit 2: refused, incomplete, stale or unverified. A moved ref requires a new plan.
+- Observed integration CI: 11 PRs in two manually prepared batches (2 + 9), four fresh 13-job Attest runs including two failures. Durations 36:44 / 21:29 / 21:04 / 21:23, total 1h 40m 40s. Elapsed including fixes and rebuilds between attempts: 1h 48m 40s; no separate Review. At an assumed sequential 11 x 35 min, estimated saving is about 4h 36m. No standalone control runs or guaranteed wall-clock reduction.
+- Separate two-PR pilot: interrupted Review ~15 min; successful Batch Review ~38 min; separate Attest ~34 min. Budget every attempt. Illustration for four sequential 30-minute checks: 120 to 30 minutes for Review only, 120 to 60 with an equally long Attest, before retries and prep.
 - [Batch CI reference](https://lirci.artgurianov.com/en/docs/batch-ci), [guide](https://lirci.artgurianov.com/en/guides/github-pr-batch-ci), [queue comparison](https://lirci.artgurianov.com/en/compare/lirci-vs-merge-queues).
+- GitHub Merge Queue needs eligible organization repositories and merge_group for required Actions checks. Merge limits do not consolidate CI. GitLab Merge Trains requires Premium/Ultimate, merge request and merged results pipelines. Later pipelines may be rebuilt when an earlier MR is removed.
+- LIRCI is not a security boundary. Review code and dependencies and keep the dedicated VM free of sensitive mounts, credentials, forwarded SSH agents and host Docker sockets.
+
+Example CLI sequence (run each step in order, stop on any error, substitute your trusted inputs, and review the combined code before execution):
+
+```sh
+umask 077
+dir=$(mktemp -d /tmp/lirci-batch.XXXXXXXX)
+lirci batch plan --repo . --github-repo owner/project --integration-pr 42 --pr 17 --pr 23 > "$dir/batch.json"
+lirci batch plan --repo . --batch-file "$dir/batch.json"
+lirci --lima-home "$lima_home" batch review --repo . --batch-file "$dir/batch.json" --launcher "$reviewed_launcher_sha" --manifest lirci.yml --trusted-code --out "$dir/receipt" > "$dir/review.json"
+cat "$dir/review.json"
+lirci batch plan --repo . --batch-file "$dir/batch.json"
+```
 
 ## Core Capabilities (v0.8.0)
 
